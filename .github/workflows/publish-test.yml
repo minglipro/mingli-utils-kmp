@@ -60,18 +60,11 @@ jobs:
           .\gradlew.bat `
             ktlintCheck
 
-      - name: build
-        shell: pwsh
-        run: |
-          .\gradlew.bat `
-            build
-
       - name: test
         shell: pwsh
         run: |
           .\gradlew.bat `
-            clean `
-          allTests
+            build
 
       - name: Publish non-Apple targets
         shell: pwsh
@@ -127,17 +120,11 @@ jobs:
           .\gradlew \
             ktlintCheck
 
-      - name: build
-        shell: bash
-        run: |
-          .\gradlew \
-            build
-
       - name: test
         shell: bash
         run: |
           .\gradlew \
-          allTests
+            build
 
       - name: Publish Apple targets
         shell: bash
