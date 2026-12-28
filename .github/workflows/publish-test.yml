@@ -48,7 +48,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Install Yarn 1
         shell: pwsh
@@ -113,17 +113,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
       - name: ktlintCheck
         shell: bash
         run: |
-          chmod +x gradlew \
-          .\gradlew \
+          chmod +x gradlew
+          ./gradlew \
             ktlintCheck
 
       - name: test
         shell: bash
         run: |
-          .\gradlew \
+          ./gradlew \
             build
 
       - name: Publish Apple targets
