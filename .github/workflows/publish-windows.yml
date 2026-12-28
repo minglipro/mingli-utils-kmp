@@ -1,0 +1,62 @@
+# Publish non-Apple targets and the root KMP metadata from Windows.
+# Run this workflow before publish-apple.yml for the same release version.
+name: Publish Windows artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: read
+
+jobs:
+  publish-windows:
+    runs-on: windows-latest
+    environment: push-env
+    timeout-minutes: 120
+
+    env:
+      MAVEN_REPO_USER: ${{ secrets.MAVEN_REPO_USER }}
+      MAVEN_REPO_PASS: ${{ secrets.MAVEN_REPO_PASS }}
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate publishing secrets
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:MAVEN_REPO_USER)) { throw 'Missing MAVEN_REPO_USER' }
+          if ([string]::IsNullOrWhiteSpace($env:MAVEN_REPO_PASS)) { throw 'Missing MAVEN_REPO_PASS' }
+          if ([string]::IsNullOrWhiteSpace($env:GPG_PRIVATE_KEY) -or -not $env:GPG_PRIVATE_KEY.Contains('BEGIN PGP PRIVATE KEY BLOCK')) {
+            throw 'GPG_PRIVATE_KEY must be an ASCII-armored private key'
+          }
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install Yarn 1
+        shell: pwsh
+        run: npm install -g yarn@1.22.22
+
+      - name: Publish non-Apple targets
+        shell: pwsh
+        run: |
+          .\gradlew.bat `
+            "-Porg.gradle.java.installations.paths=${{ steps.jdk8.outputs.path }}" `
+            clean `
+            publishAllPublicationsToMingliqiyeReleasesRepository

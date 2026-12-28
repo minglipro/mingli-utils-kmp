@@ -1,0 +1,74 @@
+# Apple target publishing only.
+# Run publish-windows.yml first for the same version so the root KMP metadata exists.
+name: Publish Apple artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish-apple:
+    runs-on: macos-15
+    environment: push-env
+    timeout-minutes: 120
+
+    env:
+      MAVEN_REPO_USER: ${{ secrets.MAVEN_REPO_USER }}
+      MAVEN_REPO_PASS: ${{ secrets.MAVEN_REPO_PASS }}
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Select Xcode 16.4
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '16.4'
+
+      - name: Validate publishing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${MAVEN_REPO_USER:-}" || { echo "Missing MAVEN_REPO_USER"; exit 1; }
+          test -n "${MAVEN_REPO_PASS:-}" || { echo "Missing MAVEN_REPO_PASS"; exit 1; }
+          case "${GPG_PRIVATE_KEY:-}" in
+            *"BEGIN PGP PRIVATE KEY BLOCK"*) ;;
+            *) echo "GPG_PRIVATE_KEY must be an ASCII-armored private key"; exit 1 ;;
+          esac
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish Apple targets
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew \
+            -Porg.gradle.java.installations.paths="${{ steps.jdk8.outputs.path }}" \
+            clean \
+            publishIosArm64PublicationToMingliqiyeReleasesRepository \
+            publishIosX64PublicationToMingliqiyeReleasesRepository \
+            publishIosSimulatorArm64PublicationToMingliqiyeReleasesRepository \
+            publishMacosArm64PublicationToMingliqiyeReleasesRepository \
+            publishMacosX64PublicationToMingliqiyeReleasesRepository \
+            publishTvosArm64PublicationToMingliqiyeReleasesRepository \
+            publishTvosX64PublicationToMingliqiyeReleasesRepository \
+            publishTvosSimulatorArm64PublicationToMingliqiyeReleasesRepository \
+            publishWatchosArm32PublicationToMingliqiyeReleasesRepository \
+            publishWatchosArm64PublicationToMingliqiyeReleasesRepository \
+            publishWatchosX64PublicationToMingliqiyeReleasesRepository \
+            publishWatchosSimulatorArm64PublicationToMingliqiyeReleasesRepository \
+            publishWatchosDeviceArm64PublicationToMingliqiyeReleasesRepository

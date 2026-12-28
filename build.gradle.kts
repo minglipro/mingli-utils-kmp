@@ -1,9 +1,13 @@
+@file:OptIn(ExperimentalWasmDsl::class)
+
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
-import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.text.toInt
@@ -12,6 +16,7 @@ import kotlin.text.toInt
 plugins {
     kotlin("multiplatform") version "2.4.10"
     id("org.jetbrains.dokka") version "2.1.0"
+    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     `maven-publish`
     signing
     idea
@@ -22,11 +27,14 @@ val groupsIds = providers.gradleProperty("GROUPS_ID").get()
 val artifactIds = providers.gradleProperty("ARTIFACT_ID").get()
 val versions = providers.gradleProperty("VERSIONS").get()
 
+val buildDir = file("./build")
+
 group = groupsIds
 version = versions
 
 repositories {
     mavenCentral()
+    maven { url = uri("https://repository.mingliqiye.com/repository/maven-releases/") }
 }
 
 kotlin {
@@ -36,29 +44,57 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
+    jvmToolchain(jdkVersions)
     jvm {
         compilerOptions {
             jvmTarget.set(JvmTarget.fromTarget(jdkVersions.toString()))
         }
     }
-
-    jvmToolchain(jdkVersions)
-    js {
-        browser()
-        nodejs()
-    }
+    androidNativeX64()
+    androidNativeX86()
+    androidNativeArm32()
+    androidNativeArm64()
+    iosX64()
     iosArm64()
     macosArm64()
+    macosX64()
     iosSimulatorArm64()
+    watchosArm32()
+    watchosArm64()
+    watchosX64()
+    watchosSimulatorArm64()
+    watchosDeviceArm64()
+    tvosX64()
+    tvosArm64()
+    tvosSimulatorArm64()
     linuxX64()
-    mingwX64()
-    androidNativeArm64()
-    androidNativeX64()
-    iosX64()
+    linuxArm64()
+    mingwX64 {
+        compilations.getByName("main") {
+            cinterops {
+                create("iphlpapi") {
+                    defFile(project.file("src/nativeInterop/cinterop/iphlpapi.def"))
+                }
+            }
+        }
+    }
+    wasmJs {
+        nodejs()
+    }
+    wasmWasi {
+        nodejs()
+    }
+    js {
+        nodejs()
+        binaries.library()
+        generateTypeScriptDefinitions()
+    }
     sourceSets {
         commonMain.dependencies {
             implementation("io.github.oshai:kotlin-logging:8.0.7")
             api("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
+            api("org.jetbrains.kotlinx:kotlinx-datetime:0.9.1")
+            api("com.mingliqiye.exception:mingli-exception:1.1.5-Final")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -69,6 +105,13 @@ kotlin {
         }
         jsMain.dependencies {
             api(kotlin("reflect"))
+            implementation(npm("@js-joda/timezone", "3.2.1"))
+        }
+        wasmJsMain.dependencies {
+            implementation(npm("@js-joda/timezone", "3.2.1"))
+        }
+        wasmWasiMain.dependencies {
+            implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.9.1")
         }
     }
 }
@@ -89,21 +132,168 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
-signing {
-    useGpgCmd()
-}
-
 fun isOnPath(vararg names: String): Boolean {
     val path = System.getenv("PATH") ?: return false
     return path.split(File.pathSeparator).any { dir ->
         names.any { name -> File(dir, name).isFile }
     }
 }
-val hasLocalNode = isOnPath("node.exe", "node")
-val hasLocalYarn = isOnPath("yarn.cmd", "yarn")
+
 rootProject.plugins.withType<NodeJsPlugin> {
-    rootProject.extensions.configure<NodeJsEnvSpec>("kotlinNodeJsSpec") { download = !hasLocalNode }
+    rootProject.extensions.configure<NodeJsEnvSpec>("kotlinNodeJsSpec") { download = false }
 }
 rootProject.plugins.withType<YarnPlugin> {
-    rootProject.extensions.configure<YarnRootEnvSpec>("kotlinYarnSpec") { download = !hasLocalYarn }
+    rootProject.extensions.configure<YarnRootEnvSpec>("kotlinYarnSpec") { download = false }
+}
+rootProject.extensions.configure<WasmNodeJsEnvSpec>("kotlinWasmNodeJsSpec") { download = false }
+
+rootProject.extensions.configure<WasmYarnRootEnvSpec>("kotlinWasmYarnSpec") { download = false }
+
+tasks.build {
+    dependsOn("kotlinDocJar")
+}
+
+tasks.withType<org.gradle.jvm.tasks.Jar> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from("LICENSE") { into("META-INF") }
+    from("NOTICE") { into("META-INF") }
+    manifest {
+        attributes(
+            mapOf(
+                "Specification-Title" to name,
+                "Specification-Version" to version,
+                "Specification-Vendor" to "minglipro",
+                "Specification-Build-Time" to
+                    LocalDateTime
+                        .now()
+                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSS")),
+                "Specification-Package" to groupsIds,
+                "Specification-Build-Number" to "1",
+                "Specification-Build-Toolchain-Jvm" to jdkVersions,
+                "Specification-Build-OS" to System.getProperty("os.name"),
+                "Specification-Build-Java" to System.getProperty("java.version"),
+                "Specification-Build-Java-Vendor" to System.getProperty("java.vendor"),
+                "Specification-Build-Java-Vendor-URL" to System.getProperty("java.vendor.url"),
+                "Implementation-Title" to name,
+                "Implementation-Version" to version,
+                "Implementation-Package" to groupsIds,
+                "Implementation-Vendor" to "minglipro",
+                "Implementation-Build-Time" to
+                    LocalDateTime
+                        .now()
+                        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSS")),
+            ),
+        )
+    }
+}
+
+tasks.register<Jar>("kotlinDocJar") {
+    group = "build"
+    archiveClassifier.set("kotlindoc")
+    dependsOn("dokkaGeneratePublicationHtml")
+    from(buildDir.resolve("dokka/html"))
+}
+
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        // 文档 jar 是同一个物理文件，只能挂到根发布（kotlinMultiplatform）。
+        // 如果所有 target 发布都挂它，signing 会为每个发布生成 Sign 任务，并都去写同一个
+        // ...-kotlindoc.jar.asc，触发 Gradle 的 overlapping outputs / implicit dependency 校验失败。
+        if (name == "kotlinMultiplatform") {
+            artifact(tasks.named("kotlinDocJar"))
+        }
+        pom {
+            name = "mingli-utils-kmp"
+            url = "https://mingli-utils-kmp.mingliqiye.com"
+            description = "一个kotlin多平台工具库"
+            licenses {
+                license {
+                    name = "The Apache License, Version 2.0"
+                    url = "http://www.apache.org/licenses/LICENSE-2.0.txt"
+                }
+            }
+            developers {
+                developer {
+                    id = "minglipro"
+                    name = "mingli"
+                    email = "minglipro@163.com"
+                }
+            }
+            scm {
+                connection = "scm:git:https://github.com/minglipro/mingli-utils-kmp.git"
+                developerConnection = "scm:git:https://github.com/minglipro/mingli-utils-kmp.git"
+                url = "https://github.com/minglipro/mingli-utils-kmp"
+            }
+            issueManagement {
+                url = "https://github.com/mingli-utils-kmp/issues"
+                system.set("GitHub")
+            }
+        }
+    }
+    signing {
+        sign(publishing.publications)
+    }
+}
+
+val repoUser = System.getenv("MAVEN_REPO_USER")
+val repoPass = System.getenv("MAVEN_REPO_PASS")
+
+publishing {
+    repositories {
+        maven {
+            name = "MingliqiyeReleases"
+            url = uri("https://repository.mingliqiye.com/repository/maven-releases/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                releasesOnly()
+            }
+        }
+        maven {
+            name = "MingliqiyeSnapshots"
+            url = uri("https://repository.mingliqiye.com/repository/maven-snapshots/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                snapshotsOnly()
+            }
+        }
+        maven {
+            name = "MingliqiyeGradlePluginReleases"
+            url = uri("https://repository.mingliqiye.com/repository/gradle-plugin-releases/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                releasesOnly()
+            }
+        }
+        maven {
+            name = "MingliqiyeGradlePluginSnapshots"
+            url = uri("https://repository.mingliqiye.com/repository/gradle-plugin-snapshots/")
+            credentials {
+                username = repoUser
+                password = repoPass
+            }
+            mavenContent {
+                snapshotsOnly()
+            }
+        }
+    }
+}
+
+val gpgPrivateKey = System.getenv("GPG_PRIVATE_KEY")?.replace("\r\n", "\n")
+val gpgPassphrase: String? = System.getenv("GPG_PASSPHRASE")
+
+signing {
+    if (!gpgPrivateKey.isNullOrBlank()) {
+        useInMemoryPgpKeys(gpgPrivateKey, gpgPassphrase ?: "")
+    } else {
+        useGpgCmd()
+    }
 }

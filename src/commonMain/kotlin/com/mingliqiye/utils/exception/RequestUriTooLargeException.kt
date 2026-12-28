@@ -1,0 +1,37 @@
+/*
+ * Copyright 2026 mingliqiye
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * ProjectName mingli-utils
+ * ModuleName mingli-utils.commonMain
+ * CurrentFile RequestUriTooLargeException.kt
+ * LastUpdate 2026-12-25 23:22:00
+ * UpdateUser MingLiPro
+ */
+
+package com.mingliqiye.utils.exception
+
+/**
+ * 表示 HTTP 414 Request URI Too Large 异常。
+ *
+ * @param message 异常信息，默认为 "Request URI Too Large"
+ * @param cause 异常原因，默认为 null
+ */
+class RequestUriTooLargeException(
+    override val message: String? = "Request URI Too Large",
+    override val cause: Throwable? = null,
+) : HttpStatusException(414, message, cause) {
+    /** 仅指定异常信息，原因默认为 `null`（保留 Java 侧的单参构造器）。 */
+    constructor(message: String?) : this(message, null)
+}

@@ -1,0 +1,3 @@
+headers = winsock2.h iphlpapi.h
+package = platform.iphlpapi
+linkerOpts = -liphlpapi -lws2_32
