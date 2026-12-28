@@ -26,15 +26,21 @@ val jdkVersions = providers.gradleProperty("JDK_VERSIONS").get().toInt()
 val groupsIds = providers.gradleProperty("GROUPS_ID").get()
 val artifactIds = providers.gradleProperty("ARTIFACT_ID").get()
 val versions = providers.gradleProperty("VERSIONS").get()
+val isSnapshot = providers.gradleProperty("SNAPSHOT").get().toBoolean()
 
 val buildDir = file("./build")
 
 group = groupsIds
-version = versions
+
+// 1.0.0-SNAPSHOT   -   1.0.0-RELEASE
+version = versions + "-" + if (isSnapshot) "SNAPSHOT" else "RELEASE"
 
 repositories {
     mavenCentral()
     maven { url = uri("https://repository.mingliqiye.com/repository/maven-releases/") }
+    maven { url = uri("https://repository.mingliqiye.com/repository/maven-snapshots/") }
+    maven { url = uri("https://repository.mingliqiye.com/repository/gradle-plugin-releases/") }
+    maven { url = uri("https://repository.mingliqiye.com/repository/gradle-plugin-snapshots/") }
 }
 
 kotlin {
@@ -113,6 +119,57 @@ kotlin {
         wasmWasiMain.dependencies {
             implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.9.1")
         }
+    }
+}
+
+tasks.register("publishing-windows") {
+    description = "推送构建@Windows"
+    group = "publishing"
+    if (isSnapshot) {
+        dependsOn("publishAllPublicationsToMingliqiyeSnapshotsRepository")
+    } else {
+        dependsOn("publishAllPublicationsToYarnRepository")
+    }
+}
+
+tasks.register("publishing-macos") {
+    description = "推送构建@MacOs"
+    group = "publishing"
+    if (isSnapshot) {
+        dependsOn(
+            "publishIosArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishIosX64PublicationToMingliqiyeSnapshotsRepository",
+            "publishIosSimulatorArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishMacosArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishMacosX64PublicationToMingliqiyeSnapshotsRepository",
+            "publishTvosArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishTvosX64PublicationToMingliqiyeSnapshotsRepository",
+            "publishTvosSimulatorArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishWatchosArm32PublicationToMingliqiyeSnapshotsRepository",
+            "publishWatchosArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishWatchosX64PublicationToMingliqiyeSnapshotsRepository",
+            "publishWatchosSimulatorArm64PublicationToMingliqiyeSnapshotsRepository",
+            "publishWatchosDeviceArm64PublicationToMingliqiyeSnapshotsRepository",
+        )
+    } else {
+        dependsOn(
+            "publishIosArm64PublicationToMingliqiyeReleasesRepository",
+            "publishIosX64PublicationToMingliqiyeReleasesRepository",
+            "publishIosSimulatorArm64PublicationToMingliqiyeReleasesRepository",
+            "publishMacosArm64PublicationToMingliqiyeReleasesRepository",
+            "publishMacosX64PublicationToMingliqiyeReleasesRepository",
+            "publishTvosArm64PublicationToMingliqiyeReleasesRepository",
+            "publishTvosX64PublicationToMingliqiyeReleasesRepository",
+            "publishTvosSimulatorArm64PublicationToMingliqiyeReleasesRepository",
+            "publishWatchosArm32PublicationToMingliqiyeReleasesRepository",
+            "publishWatchosArm64PublicationToMingliqiyeReleasesRepository",
+            "publishWatchosX64PublicationToMingliqiyeReleasesRepository",
+            "publishWatchosSimulatorArm64PublicationToMingliqiyeReleasesRepository",
+            "publishWatchosDeviceArm64PublicationToMingliqiyeReleasesRepository",
+        )
+    }
+    doLast {
+        println("publishing-windows $version ok !!!")
     }
 }
 
