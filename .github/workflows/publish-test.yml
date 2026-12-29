@@ -70,7 +70,6 @@ jobs:
         shell: pwsh
         run: |
           .\gradlew.bat `
-            clean `
             publishing-windows
 
   publish-test-apple:
