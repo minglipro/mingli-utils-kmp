@@ -1,13 +1,8 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
-import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
-import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.text.toInt
@@ -85,12 +80,6 @@ kotlin {
             }
         }
     }
-    wasmJs {
-        nodejs()
-    }
-    wasmWasi {
-        nodejs()
-    }
     js {
         nodejs()
         binaries.library()
@@ -108,6 +97,10 @@ kotlin {
             implementation(kotlin("test"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
         }
+        jvmMain.dependencies {
+            api("io.ktor:ktor-client-core:3.6.3")
+            implementation(kotlin("reflect"))
+        }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
             implementation("org.junit.jupiter:junit-jupiter:5.12.2")
@@ -115,12 +108,6 @@ kotlin {
         jsMain.dependencies {
             api(kotlin("reflect"))
             implementation(npm("@js-joda/timezone", "3.2.1"))
-        }
-        wasmJsMain.dependencies {
-            implementation(npm("@js-joda/timezone", "3.2.1"))
-        }
-        wasmWasiMain.dependencies {
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.9.1")
         }
     }
 }
@@ -205,9 +192,6 @@ rootProject.plugins.withType<NodeJsPlugin> {
 rootProject.plugins.withType<YarnPlugin> {
     rootProject.extensions.configure<YarnRootEnvSpec>("kotlinYarnSpec") { download = false }
 }
-rootProject.extensions.configure<WasmNodeJsEnvSpec>("kotlinWasmNodeJsSpec") { download = false }
-
-rootProject.extensions.configure<WasmYarnRootEnvSpec>("kotlinWasmYarnSpec") { download = false }
 
 tasks.build {
     dependsOn("kotlinDocJar")
