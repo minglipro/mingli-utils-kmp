@@ -27,13 +27,14 @@ val groupsIds = providers.gradleProperty("GROUPS_ID").get()
 val artifactIds = providers.gradleProperty("ARTIFACT_ID").get()
 val versions = providers.gradleProperty("VERSIONS").get()
 val isSnapshot = providers.gradleProperty("SNAPSHOT").get().toBoolean()
+val fullVersions = versions + "-" + if (isSnapshot) "SNAPSHOT" else "RELEASE"
 
 val buildDir = file("./build")
 
 group = groupsIds
 
 // 1.0.0-SNAPSHOT   -   1.0.0-RELEASE
-version = versions + "-" + if (isSnapshot) "SNAPSHOT" else "RELEASE"
+version = fullVersions
 
 repositories {
     mavenCentral()
