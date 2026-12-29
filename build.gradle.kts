@@ -101,10 +101,12 @@ kotlin {
             implementation("io.github.oshai:kotlin-logging:8.0.7")
             api("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.9.1")
+            api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             api("com.mingliqiye.exception:mingli-exception:1.1.5-Final")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
