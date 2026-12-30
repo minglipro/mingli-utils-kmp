@@ -11,7 +11,6 @@ import kotlin.text.toInt
 plugins {
     kotlin("multiplatform") version "2.4.10"
     kotlin("plugin.serialization") version "2.4.10"
-    id("com.google.devtools.ksp") version "2.3.16"
     id("org.jetbrains.dokka") version "2.1.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     `maven-publish`
@@ -88,10 +87,6 @@ kotlin {
         generateTypeScriptDefinitions()
     }
     sourceSets {
-        commonMain {
-            // KSP metadata 编译的生成代码目录，显式挂入 commonMain 使各平台编译可见
-            kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
-        }
         commonMain.dependencies {
             implementation("io.github.oshai:kotlin-logging:8.0.7")
             api("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
@@ -340,16 +335,6 @@ publishing {
 
 val gpgPrivateKey = System.getenv("GPG_PRIVATE_KEY")?.replace("\r\n", "\n")
 val gpgPassphrase: String? = System.getenv("GPG_PASSPHRASE")
-
-// KSP 处理器：编译期扫描 @JsonProperty 生成 JsonMetadata 查找表。
-// KSP 的 metadata 生成目录不会自动挂进各平台编译，因此把 kspCommonMainMetadata 的
-// 输出目录显式挂进 commonMain 源集，各平台编译共享同一份生成代码；
-// kspJvmTest 供测试源集端到端验证。
-dependencies {
-    val kspProcessor = project(":ksp-processor")
-    add("kspCommonMainMetadata", kspProcessor)
-    add("kspJvmTest", kspProcessor)
-}
 
 signing {
     if (!gpgPrivateKey.isNullOrBlank()) {

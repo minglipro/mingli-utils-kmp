@@ -10,7 +10,11 @@ import kotlin.reflect.KClass
  * @param jsonName 类级注解指定的 JSON 名称，未指定时为 null
  * @param properties 属性名到 JSON 名称的映射（仅包含显式标注了 name 的属性）
  */
-class JsonClassMeta(val className: String, val jsonName: String?, val properties: Map<String, String>)
+class JsonClassMeta(
+    val className: String,
+    val jsonName: String?,
+    val properties: Map<String, String>,
+)
 
 /**
  * JSON 元数据提供者，由 KSP 生成的实现类提供查找能力。
@@ -34,35 +38,16 @@ interface JsonMetadataProvider {
  */
 object JsonMetadata {
 
-    /** 元数据提供者，默认返回 KSP 生成的实现；internal 可见供测试注入。 */
-    internal var provider: JsonMetadataProvider = jsonMetadataProvider()
-
-    /**
-     * 按类全名查询 JSON 元数据。
-     *
-     * @param className 类全名
-     * @return 类元数据，未标注 [JsonProperty] 或不存在时返回 null
-     */
-    fun of(className: String): JsonClassMeta? = provider.classMeta(className)
+    private val provider: JsonMetadataProvider = jsonMetadataProvider()
 
     /**
      * 查询类的 JSON 元数据。
      *
-     * 依赖 KClass 的类全名：JVM / Native 平台可用；JS 平台无法取得类全名，
-     * 请改用 [of] 的字符串重载。
-     *
      * @param kClass 目标类
      * @return 类元数据，未标注或无法定位时返回 null
      */
-    fun of(kClass: KClass<*>): JsonClassMeta? = kClassQualifiedName(kClass)?.let(::of)
-
-    /**
-     * 按类全名查询类级 JSON 名称。
-     *
-     * @param className 类全名
-     * @return 类级注解指定的 JSON 名称，未指定时返回 null
-     */
-    fun jsonName(className: String): String? = of(className)?.jsonName
+    fun of(kClass: KClass<*>): JsonClassMeta? =
+        provider.classMeta(kClass.qualifiedName ?: return null)
 
     /**
      * 查询类级 JSON 名称。
@@ -73,16 +58,6 @@ object JsonMetadata {
     fun jsonName(kClass: KClass<*>): String? = of(kClass)?.jsonName
 
     /**
-     * 按类全名查询属性的 JSON 名称。
-     *
-     * @param className 类全名
-     * @param propertyName 属性名
-     * @return 属性注解指定的 JSON 名称，未标注时返回 null
-     */
-    fun propertyJsonName(className: String, propertyName: String): String? =
-        of(className)?.properties?.get(propertyName)
-
-    /**
      * 查询属性的 JSON 名称。
      *
      * @param kClass 目标类
@@ -90,11 +65,8 @@ object JsonMetadata {
      * @return 属性注解指定的 JSON 名称，未标注时返回 null
      */
     fun propertyJsonName(kClass: KClass<*>, propertyName: String): String? =
-        kClassQualifiedName(kClass)?.let { propertyJsonName(it, propertyName) }
+        of(kClass)?.properties?.get(propertyName)
 }
 
 /** 平台的元数据提供者，实际返回 KSP 生成的实现。 */
 internal expect fun jsonMetadataProvider(): JsonMetadataProvider
-
-/** 获取 KClass 的类全名；JS 平台无法获取时返回 null。 */
-internal expect fun kClassQualifiedName(kClass: KClass<*>): String?
