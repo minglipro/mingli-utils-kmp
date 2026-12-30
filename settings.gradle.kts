@@ -2,6 +2,8 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+include(":ksp-processor")
+
 val artifactIds = settings.extra["ARTIFACT_ID"] as String
 rootProject.name = artifactIds
 
