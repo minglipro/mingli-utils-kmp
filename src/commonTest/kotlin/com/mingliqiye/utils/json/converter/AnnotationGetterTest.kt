@@ -8,6 +8,6 @@ class AnnotationGetterTest {
     @Test
     fun emptyImplementationReturnsNull() {
         val getter = object : EmptyAnnotationGetter() {}
-        assertNull(getter.getAnnotation(JsonProperty::class))
+        assertNull(getter.getAnnotation(Suppress::class))
     }
 }
