@@ -1,5 +1,6 @@
 package com.mingliqiye.utils.json.api.type
 
+import com.mingliqiye.utils.json.api.type.JsonTypeReference.Companion.toJavaType
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.WildcardType
 import kotlin.test.Test

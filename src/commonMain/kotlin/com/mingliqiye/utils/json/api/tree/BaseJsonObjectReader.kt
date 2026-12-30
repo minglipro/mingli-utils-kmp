@@ -7,7 +7,9 @@ import com.mingliqiye.utils.exception.JsonParserException
  *
  * 直接读取当前节点的 getXxx 方法默认抛出 [JsonParserException]，应使用 getFieldXxx 系列方法。
  */
-interface BaseJsonObjectReader : BaseJsonReader {
+interface BaseJsonObjectReader :
+    BaseJsonReader,
+    BaseJsonObjectReaderTarget {
     /** 对象读取器始终表示 JSON 对象 */
     override val isObject: Boolean
         get() = true
@@ -127,14 +129,4 @@ interface BaseJsonObjectReader : BaseJsonReader {
      * @return 字段的 Double 数值
      */
     fun getFieldDouble(key: String): Double
-
-    /**
-     * 读取指定字段的数字原文
-     *
-     * 返回 JSON 文本中的原始数字字面量，不丢失精度。
-     *
-     * @param key 字段名
-     * @return 字段的数字原文
-     */
-    fun getFieldNumberString(key: String): String
 }

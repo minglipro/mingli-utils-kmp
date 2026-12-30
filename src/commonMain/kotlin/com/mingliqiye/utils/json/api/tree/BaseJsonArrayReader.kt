@@ -7,7 +7,9 @@ import com.mingliqiye.utils.exception.JsonParserException
  *
  * 直接读取当前节点的 getXxx 方法默认抛出 [JsonParserException]，应使用 getIndexXxx 系列方法。
  */
-interface BaseJsonArrayReader : BaseJsonReader {
+interface BaseJsonArrayReader :
+    BaseJsonReader,
+    BaseJsonArrayReaderTarget {
     /** 数组读取器始终表示 JSON 数组 */
     override val isArray: Boolean
         get() = true
@@ -127,14 +129,4 @@ interface BaseJsonArrayReader : BaseJsonReader {
      * @return 元素的 Double 数值
      */
     fun getIndexDouble(key: Int): Double
-
-    /**
-     * 读取指定索引的数字原文元素
-     *
-     * 返回 JSON 文本中的原始数字字面量，不丢失精度。
-     *
-     * @param key 数组索引
-     * @return 元素的数字原文
-     */
-    fun getIndexNumberString(key: Int): String
 }

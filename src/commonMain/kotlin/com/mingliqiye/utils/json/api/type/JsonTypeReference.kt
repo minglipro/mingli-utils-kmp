@@ -27,15 +27,16 @@ import kotlin.reflect.typeOf
  * @param T 引用的泛型类型
  */
 abstract class JsonTypeReference<T> protected constructor(private val _type: KType) :
-    Comparable<JsonTypeReference<*>> {
+    Comparable<JsonTypeReference<*>>,
+    JsonTypeReferenceTarget {
 
     /**
      * 当前引用的类型信息，子类可覆写以自定义类型
      */
-    open val type: KType
+    override val type: KType
         get() = _type
 
-    companion object {
+    companion object : JsonTypeReferenceCompanionTarget {
 
         /**
          * 根据 reified 泛型参数创建类型引用。
@@ -48,15 +49,8 @@ abstract class JsonTypeReference<T> protected constructor(private val _type: KTy
          */
         inline fun <reified T> of(): JsonTypeReference<T> = of(typeOf<T>())
 
-        /**
-         * 根据 KType 创建类型引用
-         *
-         * @param type 目标类型
-         * @param T 目标类型
-         * @return 类型引用实例
-         */
         @JvmStatic
-        fun <T> of(type: KType): JsonTypeReference<T> = object : JsonTypeReference<T>(type) {}
+        override fun <T> of(type: KType): JsonTypeReference<T> = object : JsonTypeReference<T>(type) {}
     }
 
     /**

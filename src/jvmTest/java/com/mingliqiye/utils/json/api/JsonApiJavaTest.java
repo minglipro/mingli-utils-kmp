@@ -9,11 +9,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 从 Java 代码验证 JsonApiJvm 便捷方法可用性。
+ * 从 Java 代码验证 JsonApi 与 JsonTypeReference 的 JVM 便捷能力。
  */
 class JsonApiJavaTest {
 
@@ -26,7 +27,7 @@ class JsonApiJavaTest {
         AtomicReference<JsonTypeReference<?>> captured = new AtomicReference<>();
         JsonApi api = new JsonApi() {
             @Override
-            public <T> T parse(String json, KClass<T> kClass) {
+            public <T> T parse(byte[] json, JsonTypeReference<T> type) {
                 return null;
             }
 
@@ -34,6 +35,18 @@ class JsonApiJavaTest {
             @Override
             public <T> T parse(String json, JsonTypeReference<T> type) {
                 captured.set(type);
+                return (T) new User();
+            }
+
+            @SuppressWarnings("unchecked")
+            @Override
+            public <T> T parse(String json, KClass<T> kClass) {
+                return (T) new User();
+            }
+
+            @SuppressWarnings("unchecked")
+            @Override
+            public <T> T parse(byte[] json, KClass<T> kClass) {
                 return (T) new User();
             }
 
@@ -93,10 +106,22 @@ class JsonApiJavaTest {
             }
         };
 
-        User result = JsonApiJvm.parse(api, "{}", User.class);
+        // JsonApiTarget 的 JVM 默认方法：Java 直接以 Class 解析
+        User result = api.parse("{}", User.class);
 
         assertNotNull(result);
         assertNotNull(captured.get());
         assertTrue(captured.get().getType().getClassifier().toString().contains("User"));
+    }
+
+    @Test
+    void javaCanCreateTypeReferenceFromClass() {
+        // companion 实现 JsonTypeReferenceCompanionTarget 后，Java 可直接以 Class 创建类型引用
+        JsonTypeReference<User> ref = JsonTypeReference.Companion.of(User.class);
+
+        assertNotNull(ref);
+        assertTrue(ref.getType().getClassifier().toString().contains("User"));
+        // JVM 桥接：直接拿到 java.lang.reflect.Type
+        assertEquals("com.mingliqiye.utils.json.api.JsonApiJavaTest$User", ref.javaType().getTypeName());
     }
 }

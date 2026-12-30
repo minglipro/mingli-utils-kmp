@@ -12,6 +12,29 @@ import kotlinx.io.readByteArray
 import kotlin.jvm.JvmStatic
 import kotlin.reflect.KClass
 
+expect interface JsonApiTarget {
+
+    /**
+     * 将字节数组形式的 JSON 解析为指定泛型类型对象
+     *
+     * @param json 待解析的 JSON 字节数组
+     * @param type 目标对象的类型引用（支持泛型）
+     * @param T 泛型参数，表示目标对象的类型
+     * @return 解析后的对象实例
+     */
+    fun <T> parse(json: ByteArray, type: JsonTypeReference<T>): T
+
+    /**
+     * 将 JSON 字符串解析为指定泛型类型对象
+     *
+     * @param json 待解析的 JSON 字符串
+     * @param type 目标对象的类型引用（支持泛型）
+     * @param T 泛型参数，表示目标对象的类型
+     * @return 解析后的对象实例
+     */
+    fun <T> parse(json: String, type: JsonTypeReference<T>): T
+}
+
 /**
  * JSON 处理接口，提供 JSON 字符串与 Kotlin 对象之间的相互转换功能。
  *
@@ -19,7 +42,7 @@ import kotlin.reflect.KClass
  * 文件与流操作统一使用 kotlinx-io 的 [Path]、[Source] 与 [RawSink]；
  * 各平台（或各 JSON 库）通过实现本接口提供具体能力。
  */
-interface JsonApi {
+interface JsonApi : JsonApiTarget {
 
     /**
      * 伴生对象，提供基于 reified 泛型参数的便捷解析与转换扩展函数
@@ -115,14 +138,14 @@ interface JsonApi {
     fun <T : Any> parse(json: String, kClass: KClass<T>): T
 
     /**
-     * 将 JSON 字符串解析为指定泛型类型对象
+     * 将字节数组形式的 JSON 解析为指定类型的对象
      *
-     * @param json 待解析的 JSON 字符串
-     * @param type 目标对象的类型引用（支持泛型）
+     * @param json 待解析的 JSON 字节数组
+     * @param kClass 目标对象的 KClass
      * @param T 泛型参数，表示目标对象的类型
      * @return 解析后的对象实例
      */
-    fun <T> parse(json: String, type: JsonTypeReference<T>): T
+    fun <T : Any> parse(json: ByteArray, kClass: KClass<T>): T
 
     /**
      * 将对象格式化为 JSON 字符串
@@ -207,26 +230,6 @@ interface JsonApi {
      * @return 解析后的对象实例
      */
     fun <T> parseFrom(source: Source, type: JsonTypeReference<T>): T = parse(source.readByteArray(), type)
-
-    /**
-     * 将字节数组形式的 JSON 解析为指定类型的对象
-     *
-     * @param json 待解析的 JSON 字节数组
-     * @param kClass 目标对象的 KClass
-     * @param T 泛型参数，表示目标对象的类型
-     * @return 解析后的对象实例
-     */
-    fun <T : Any> parse(json: ByteArray, kClass: KClass<T>): T = parse(json.decodeToString(), kClass)
-
-    /**
-     * 将字节数组形式的 JSON 解析为指定泛型类型对象
-     *
-     * @param json 待解析的 JSON 字节数组
-     * @param type 目标对象的类型引用（支持泛型）
-     * @param T 泛型参数，表示目标对象的类型
-     * @return 解析后的对象实例
-     */
-    fun <T> parse(json: ByteArray, type: JsonTypeReference<T>): T = parse(json.decodeToString(), type)
 
     /**
      * 将 JSON 字符串解析为指定类型的对象，解析失败时返回默认值
