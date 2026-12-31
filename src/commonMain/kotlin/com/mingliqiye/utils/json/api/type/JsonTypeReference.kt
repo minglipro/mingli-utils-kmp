@@ -87,16 +87,23 @@ abstract class JsonTypeReference<T> protected constructor(private val _type: KTy
      *
      * @return 字符串描述
      */
-    override fun toString(): String = "JsonTypeReference<$type>"
+    override fun toString(): String = "JsonTypeReference<${describeKType(type)}>"
 
     /**
      * 比较当前实例与另一个实例的大小关系
      *
-     * KType.toString() 由编译器生成、格式稳定（如 kotlin.collections.List<kotlin.String>），
-     * 可以安全地用于比较排序。
+     * [describeKType] 的格式在各平台稳定，可以安全地用于比较排序。
      *
      * @param other 另一个 JsonTypeReference 实例
      * @return 比较结果
      */
-    override fun compareTo(other: JsonTypeReference<*>): Int = type.toString().compareTo(other.type.toString())
+    override fun compareTo(other: JsonTypeReference<*>): Int = describeKType(type).compareTo(describeKType(other.type))
 }
+
+/**
+ * 描述 KType 的稳定字符串形式。
+ *
+ * JVM / Native 返回编译器生成的完整名称（如 kotlin.collections.List<kotlin.String>）；
+ * JS 平台没有类全名反射，返回基于简单名的递归描述（如 List<String>）。
+ */
+internal expect fun describeKType(type: KType): String

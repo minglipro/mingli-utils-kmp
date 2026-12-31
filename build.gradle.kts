@@ -60,14 +60,11 @@ kotlin {
     iosX64()
     iosArm64()
     macosArm64()
-    macosX64()
     iosSimulatorArm64()
     watchosArm32()
     watchosArm64()
-    watchosX64()
     watchosSimulatorArm64()
     watchosDeviceArm64()
-    tvosX64()
     tvosArm64()
     tvosSimulatorArm64()
     linuxX64()
@@ -120,7 +117,7 @@ tasks.register("publishing-windows") {
     if (isSnapshot) {
         dependsOn("publishAllPublicationsToMingliqiyeSnapshotsRepository")
     } else {
-        dependsOn("publishAllPublicationsToYarnRepository")
+        dependsOn("publishAllPublicationsToMingliqiyeReleasesRepository")
     }
 }
 

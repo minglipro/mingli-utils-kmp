@@ -62,7 +62,8 @@ class JsonTypeReferenceTest {
         val text = JsonTypeReference.of<List<String>>().toString()
 
         assertTrue(text.startsWith("JsonTypeReference<"))
-        assertTrue(text.contains("kotlin.collections.List"))
-        assertTrue(text.contains("kotlin.String"))
+        // 简单名断言全平台成立；类全名的严格断言见 jvmTest 的 JsonTypeReferenceJvmTest
+        assertTrue(text.contains("List"))
+        assertTrue(text.contains("String"))
     }
 }

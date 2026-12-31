@@ -17,3 +17,5 @@ actual interface JsonTypeReferenceTarget {
      */
     fun javaType(): Type = type.toJavaType()
 }
+
+internal actual fun describeKType(type: KType): String = type.toString()
