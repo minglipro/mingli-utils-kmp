@@ -1,6 +1,6 @@
 # mingli-utils-kmp
 
-一个 Kotlin Multiplatform 工具库，为 JVM、JavaScript、WebAssembly 与各类 Native 平台提供一致的常用工具 API，包括编解码、字节缓冲区、哈希、密码学安全随机数、Bcrypt 密码哈希、HTTP 异常族、时间、UUID 等模块。
+一个 Kotlin Multiplatform 工具库，为 JVM、JavaScript 与各类 Native 平台提供一致的常用工具 API，包括编解码、字节缓冲区、哈希、密码学安全随机数、Bcrypt 密码哈希、JSON 多实现门面、时间、UUID、网络端点、协程桥接等模块。
 
 ## 支持的平台
 
@@ -9,9 +9,9 @@
 | JVM | `jvm` |
 | Android NDK | `androidNativeX64`、`androidNativeX86`、`androidNativeArm32`、`androidNativeArm64` |
 | iOS | `iosX64`、`iosArm64`、`iosSimulatorArm64` |
-| macOS | `macosX64`、`macosArm64` |
-| watchOS | `watchosX64`、`watchosArm32`、`watchosArm64`、`watchosSimulatorArm64`、`watchosDeviceArm64` |
-| tvOS | `tvosX64`、`tvosArm64`、`tvosSimulatorArm64` |
+| macOS | `macosArm64` |
+| watchOS | `watchosArm32`、`watchosArm64`、`watchosSimulatorArm64`、`watchosDeviceArm64` |
+| tvOS | `tvosArm64`、`tvosSimulatorArm64` |
 | Linux | `linuxX64`、`linuxArm64` |
 | Windows | `mingwX64` |
 | Web | `js` |
@@ -20,18 +20,26 @@
 
 | 包 | 说明 |
 |---|---|
+| `annotation` | 跨平台注解（`@Schema`、`@SpringComponent` 等） |
 | `base` | Base2 / Base10 / Base16 / Base64 / Base64Url / Base64NoPadding / Base91 / Base256 编解码 |
 | `bcrypt` | Bcrypt 密码哈希，支持全部版本变体（`$2$`、`$2a$`、`$2b$`、`$2x$`、`$2y$`） |
 | `buffer` | 基于 kotlinx-io 的字节缓冲区，支持大小端、枚举字节读写与实体映射 |
 | `bytes` | 字节顺序、可变长编码、位标志、字符集等字节工具 |
-| `exception` | 完整的 HTTP 状态异常族与 JSON、缓冲区、编解码异常 |
+| `collection` | 集合工具扩展 |
+| `concurrent` | 并发工具（`Debouncer` 防抖等） |
+| `exception` | 完整的 HTTP 状态异常族与 JSON、网络、缓冲区、编解码异常 |
 | `file` | 基于 kotlinx-io 的 `Path` 读写扩展 |
 | `hash` | MD2 / MD5 / SHA-1 / SHA-2 / SHA-3 全系哈希 |
 | `http` | `MediaType` 等 HTTP 常量 |
 | `io` | `SIO` 标准输入输出辅助 |
+| `json` | `JsonApi` 统一 JSON 门面（Kotlinx / Jackson2 / Jackson3 / Gson / Fastjson2 / mingli-document 六种实现）、`JsonTypeReference` 泛型类型引用与 `JsonItem` 树模型 |
+| `network` | `NetworkAddress` / `NetworkPort` / `NetworkEndpoint` 网络三件套与 Ktor Socket 扩展 |
 | `objects` | 对象判空与条件执行扩展 |
+| `platform` | 平台桥接（可移植序列化标记等） |
 | `random` | `SecureRandom` 密码学安全随机数（各平台原生熵源） |
+| `suspend` | 协程桥接：跨平台 `runBlocking`、`TaskQueue` 串行任务队列、`withContext` 扩展 |
 | `system` | 系统信息（平台、版本等） |
+| `thread` | `GlobalThreadPool` 全局线程池（JVM 限并发 IO 池，其余平台退 Default） |
 | `time` | `DateTime`、`DateTimeFormatter` 日期时间工具 |
 | `uuid` | 不可变 `UUID` 实现 |
 
@@ -107,6 +115,41 @@ val decoded = BaseType.BASE64.decode(encoded)
 import com.mingliqiye.utils.uuid.UUID
 
 val uuid = UUID.fromString("550e8400-e29b-41d4-a716-446655440000")
+```
+
+### JSON（JsonApi 统一门面）
+
+```kotlin
+import com.mingliqiye.utils.json.api.JsonApi
+import com.mingliqiye.utils.json.api.KotlinxJsonApi
+import com.mingliqiye.utils.json.api.type.JsonTypeReference
+
+val api: JsonApi = KotlinxJsonApi()          // 也可换 JacksonJsonApi / Jackson3JsonApi / GsonJsonApi / FastJson2JsonApi / MingliDocumentJsonApi
+
+val user = api.parse("""{"name":"a","age":1}""", User::class)
+val users = api.parse("""[{"name":"a","age":1}]""", JsonTypeReference.of<List<User>>())
+val text = api.format(user)
+```
+
+### 网络端点
+
+```kotlin
+import com.mingliqiye.utils.network.NetworkEndpoint
+import com.mingliqiye.utils.network.NetworkAddress
+import com.mingliqiye.utils.network.NetworkPort
+
+val endpoint = NetworkEndpoint.of("192.168.1.1:8080")   // 或 "[::1]:443"
+val address: NetworkAddress = endpoint.address
+val port: NetworkPort = endpoint.port
+```
+
+### 协程桥接
+
+```kotlin
+import com.mingliqiye.utils.suspend.runBlocking
+
+// JVM / Native 委托平台 runBlocking；JS 平台抛 UnsupportedOperationException
+val result = runBlocking { "done" }
 ```
 
 ## 构建
