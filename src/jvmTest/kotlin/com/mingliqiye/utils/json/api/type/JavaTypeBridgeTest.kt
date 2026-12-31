@@ -21,9 +21,8 @@ class JavaTypeBridgeTest {
         val javaType = JsonTypeReference.of<List<String>>().type.toJavaType()
 
         assertTrue(javaType is ParameterizedType)
-        val parameterized = javaType as ParameterizedType
-        assertEquals(List::class.java, parameterized.rawType)
-        assertEquals(String::class.java, parameterized.actualTypeArguments[0x0])
+        assertEquals(List::class.java, javaType.rawType)
+        assertEquals(String::class.java, javaType.actualTypeArguments[0x0])
     }
 
     @Test
@@ -31,12 +30,11 @@ class JavaTypeBridgeTest {
         val javaType = JsonTypeReference.of<Map<String, List<Int>>>().type.toJavaType()
 
         assertTrue(javaType is ParameterizedType)
-        val parameterized = javaType as ParameterizedType
-        assertEquals(Map::class.java, parameterized.rawType)
-        assertEquals(String::class.java, parameterized.actualTypeArguments[0x0])
-        val valueType = parameterized.actualTypeArguments[0x1]
+        assertEquals(Map::class.java, javaType.rawType)
+        assertEquals(String::class.java, javaType.actualTypeArguments[0x0])
+        val valueType = javaType.actualTypeArguments[0x1]
         assertTrue(valueType is ParameterizedType)
-        assertEquals(List::class.java, (valueType as ParameterizedType).rawType)
+        assertEquals(List::class.java, valueType.rawType)
     }
 
     @Test
@@ -44,9 +42,8 @@ class JavaTypeBridgeTest {
         val javaType = JsonTypeReference.of(Map::class).type.toJavaType()
 
         assertTrue(javaType is ParameterizedType)
-        val parameterized = javaType as ParameterizedType
-        assertTrue(parameterized.actualTypeArguments[0x0] is WildcardType)
-        assertTrue(parameterized.actualTypeArguments[0x1] is WildcardType)
+        assertTrue(javaType.actualTypeArguments[0x0] is WildcardType)
+        assertTrue(javaType.actualTypeArguments[0x1] is WildcardType)
     }
 
     @Test
@@ -56,8 +53,7 @@ class JavaTypeBridgeTest {
         assertEquals(Map::class, ref.getRawType())
         val javaType = ref.type.toJavaType()
         assertTrue(javaType is ParameterizedType)
-        val parameterized = javaType as ParameterizedType
-        assertTrue(parameterized.actualTypeArguments[0x0] is WildcardType)
+        assertTrue(javaType.actualTypeArguments[0x0] is WildcardType)
     }
 
     @Test

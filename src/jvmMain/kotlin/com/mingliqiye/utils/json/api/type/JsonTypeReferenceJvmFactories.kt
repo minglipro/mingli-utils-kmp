@@ -1,6 +1,9 @@
+@file:JvmName("JsonTypeReferenceJvmFactories")
+
 package com.mingliqiye.utils.json.api.type
 
 import kotlin.ExperimentalStdlibApi
+import kotlin.jvm.kotlin
 import kotlin.reflect.KClass
 import kotlin.reflect.KTypeProjection
 import kotlin.reflect.full.createType
@@ -15,6 +18,11 @@ import kotlin.reflect.full.createType
 @OptIn(ExperimentalStdlibApi::class)
 fun <T : Any> ListJsonTypeReference.Companion.from(elementType: KClass<T>): ListJsonTypeReference<T> =
     ListJsonTypeReference(List::class.createType(listOf(KTypeProjection.invariant(elementType.createType()))))
+
+/**
+ * JVM 平台：从 java.lang.Class 创建 List 类型引用（Java 侧直接传入 Class）。
+ */
+fun <T : Any> ListJsonTypeReference.Companion.from(clazz: Class<T>): ListJsonTypeReference<T> = from(clazz.kotlin)
 
 /**
  * JVM 平台：从键值类型的 KClass 创建 Map 类型引用。
@@ -33,8 +41,21 @@ fun <K : Any, V : Any> MapJsonTypeReference.Companion.from(
 )
 
 /**
+ * JVM 平台：从键值类型的 java.lang.Class 创建 Map 类型引用（Java 侧直接传入 Class）。
+ */
+fun <K : Any, V : Any> MapJsonTypeReference.Companion.from(
+    keyType: Class<K>,
+    valueType: Class<V>,
+): MapJsonTypeReference<K, V> = from(keyType.kotlin, valueType.kotlin)
+
+/**
  * JVM 平台：从 KClass 创建 Array 类型引用。
  */
 @OptIn(ExperimentalStdlibApi::class)
 fun <T : Any> ArrayJsonTypeReference.Companion.from(elementType: KClass<T>): ArrayJsonTypeReference<T> =
     ArrayJsonTypeReference(Array::class.createType(listOf(KTypeProjection.invariant(elementType.createType()))))
+
+/**
+ * JVM 平台：从 java.lang.Class 创建 Array 类型引用（Java 侧直接传入 Class）。
+ */
+fun <T : Any> ArrayJsonTypeReference.Companion.from(clazz: Class<T>): ArrayJsonTypeReference<T> = from(clazz.kotlin)
