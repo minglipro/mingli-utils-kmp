@@ -1,6 +1,6 @@
 package com.mingliqiye.utils.time
 
-import com.mingliqiye.utils.annotation.Schema
+import com.mingliqiye.utils.annotation.SwaggerSchema
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -38,7 +38,7 @@ import kotlin.time.Instant
  * 所有加减、字段修改、起止边界都按时区规则计算，例如跨越夏令时切换时按日历日而不是
  * 固定 24 小时推进。
  */
-@Schema(
+@SwaggerSchema(
     name = "DateTime",
     description = "DateTime",
     type = "string",

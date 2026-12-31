@@ -1,6 +1,6 @@
 package com.mingliqiye.utils.uuid
 
-import com.mingliqiye.utils.annotation.Schema
+import com.mingliqiye.utils.annotation.SwaggerSchema
 import com.mingliqiye.utils.base.BaseCodec
 import com.mingliqiye.utils.base.BaseType
 import com.mingliqiye.utils.hash.HashType
@@ -17,7 +17,7 @@ import kotlin.jvm.JvmStatic
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-@Schema(
+@SwaggerSchema(
     name = "UUID",
     description = "UUID",
     type = "string",
