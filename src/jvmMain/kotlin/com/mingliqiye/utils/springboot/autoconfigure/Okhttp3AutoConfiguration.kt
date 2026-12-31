@@ -27,7 +27,6 @@ import com.mingliqiye.utils.springboot.autoconfigure.builder.OkhttpBuilderCustom
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
 import okhttp3.OkHttpClient
-import org.slf4j.Logger
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
