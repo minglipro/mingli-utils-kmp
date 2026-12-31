@@ -107,6 +107,9 @@ kotlin {
             compileOnly("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
             compileOnly("com.alibaba.fastjson2:fastjson2:2.0.66")
             compileOnly("com.google.code.gson:gson:2.13.2")
+            compileOnly("org.springframework:spring-context:5.3.0")
+            compileOnly("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
+            compileOnly("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
@@ -117,6 +120,11 @@ kotlin {
             implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
             implementation("com.alibaba.fastjson2:fastjson2:2.0.66")
             implementation("com.google.code.gson:gson:2.13.2")
+            implementation("org.springframework:spring-context:5.3.39")
+            implementation("org.springframework:spring-web:5.3.39")
+            implementation("org.springframework.boot:spring-boot-test:2.7.16")
+            implementation("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
+            implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
         }
         jsMain.dependencies {
             api(kotlin("reflect"))

@@ -21,6 +21,8 @@ expect interface AnnotationGetter {
     companion object : EmptyAnnotationGetter
 }
 
+inline fun <reified T : Annotation> AnnotationGetter.getAnnotation(): T? = getAnnotation(T::class)
+
 /**
  * 注解获取接口的空实现，所有 [getAnnotation] 查询均返回 null。
  *
