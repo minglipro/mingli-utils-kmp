@@ -1,0 +1,53 @@
+package com.mingliqiye.utils.mybatis.typehandler
+
+import com.mingliqiye.utils.mybatis.CallType
+import com.mingliqiye.utils.mybatis.QuickBaseTypeHandler
+import com.mingliqiye.utils.mybatis.QuickBaseTypeHandlerValueGetter
+import com.mingliqiye.utils.uuid.UUID
+import com.mingliqiye.utils.uuid.toJavaUUID
+import org.apache.ibatis.type.JdbcType
+import org.apache.ibatis.type.MappedTypes
+import java.sql.PreparedStatement
+
+/**
+ * PostgreSQL 的 UUID 类型处理器。
+ * 将 [com.mingliqiye.utils.uuid.UUID] 与 PostgreSQL 原生 uuid 列互转：读取时以字符串形式取出并解析为 [com.mingliqiye.utils.uuid.UUID]，
+ * 写入时通过 setObject 传入 java.util.UUID，由驱动按 uuid 类型处理。
+ */
+@MappedTypes(UUID::class)
+class PgsqlUUIDTypeHandler : QuickBaseTypeHandler<UUID>() {
+    /**
+     * 从 JDBC 数据源读取 UUID 字符串并解析为 [UUID]，数据库值为 null 时返回 null。
+     */
+    override fun getValue(vg: QuickBaseTypeHandlerValueGetter, ct: CallType, ci: Int?, cn: String?): UUID? {
+        val data: String? =
+            when (ct) {
+                CallType.RESULTSET_INDEX -> {
+                    vg.resultSet!!.getString(ci!!)
+                }
+
+                CallType.RESULTSET_NAME -> {
+                    vg.resultSet!!.getString(cn)
+                }
+
+                CallType.CALLABLE_STATEMENT_INDEX -> {
+                    vg.callableStatement!!.getString(ci!!)
+                }
+            }
+        if (data == null) {
+            return null
+        }
+        return UUID.fromString(data)
+    }
+
+    /**
+     * 将 [UUID] 以 java.util.UUID 对象写入 PreparedStatement，参数为 null 时按指定 JDBC 类型（默认 JAVA_OBJECT）写入 NULL。
+     */
+    override fun setValue(ps: PreparedStatement, index: Int, parameter: UUID?, jdbcType: JdbcType?) {
+        if (parameter == null) {
+            ps.setNull(index, jdbcType?.TYPE_CODE ?: JdbcType.JAVA_OBJECT.TYPE_CODE)
+            return
+        }
+        ps.setObject(index, parameter.toJavaUUID())
+    }
+}

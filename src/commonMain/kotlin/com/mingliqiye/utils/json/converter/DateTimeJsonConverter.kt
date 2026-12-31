@@ -6,7 +6,6 @@ import com.mingliqiye.utils.exception.JsonParserException
 import com.mingliqiye.utils.json.api.tree.BaseJsonReader
 import com.mingliqiye.utils.json.api.tree.BaseJsonWriter
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
-import com.mingliqiye.utils.json.converter.getAnnotation
 import com.mingliqiye.utils.time.DateTime
 import com.mingliqiye.utils.time.DateTimeFormatter
 import kotlin.reflect.KClass
@@ -35,7 +34,7 @@ open class DateTimeJsonConverter : BaseJsonConverter<DateTime> {
             jsonWriter.setNull()
             return
         }
-        val dateTimeJsonFormat: DateTimeJsonFormat? = annotationGetter.getAnnotation<DateTimeJsonFormat>()
+        val dateTimeJsonFormat: DateTimeJsonFormat? = annotationGetter.getAnnotation(DateTimeJsonFormat::class)
         val value =
             if (DateTimeFormatter.NONE != dateTimeJsonFormat?.value && dateTimeJsonFormat != null) {
                 obj.format(dateTimeJsonFormat.value, dateTimeJsonFormat.repcZero)
@@ -53,7 +52,7 @@ open class DateTimeJsonConverter : BaseJsonConverter<DateTime> {
      * @throws com.mingliqiye.utils.exception.JsonParserException 当节点不是字符串类型时抛出
      */
     override fun deConvert(jsonReader: BaseJsonReader, annotationGetter: AnnotationGetter): DateTime? {
-        val dateTimeJsonFormat: DateTimeJsonFormat? = annotationGetter.getAnnotation<DateTimeJsonFormat>()
+        val dateTimeJsonFormat: DateTimeJsonFormat? = annotationGetter.getAnnotation(DateTimeJsonFormat::class)
         if (jsonReader.isNull) return null
         if (!jsonReader.isString) throw JsonParserException("type item not string")
         val obj = jsonReader.getString()
