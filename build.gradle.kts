@@ -100,10 +100,13 @@ kotlin {
             api("com.mingliqiye.utils.satoken:kotlinx-coroutines-satoken:1.0.0")
             api("io.ktor:ktor-client-core:3.6.3")
             implementation(kotlin("reflect"))
+            api("com.mingliqiye.document:mingli-document-all:2.6.0")
             compileOnly("tools.jackson.module:jackson-module-kotlin:3.1.0")
             compileOnly("tools.jackson.core:jackson-databind:3.1.0")
             compileOnly("com.fasterxml.jackson.core:jackson-databind:2.21.0")
             compileOnly("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
+            compileOnly("com.alibaba.fastjson2:fastjson2:2.0.66")
+            compileOnly("com.google.code.gson:gson:2.13.2")
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
@@ -112,6 +115,8 @@ kotlin {
             implementation("tools.jackson.core:jackson-databind:3.1.0")
             implementation("com.fasterxml.jackson.core:jackson-databind:2.21.0")
             implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
+            implementation("com.alibaba.fastjson2:fastjson2:2.0.66")
+            implementation("com.google.code.gson:gson:2.13.2")
         }
         jsMain.dependencies {
             api(kotlin("reflect"))

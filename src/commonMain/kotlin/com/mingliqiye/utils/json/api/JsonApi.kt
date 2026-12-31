@@ -529,7 +529,8 @@ interface JsonApi : JsonApiTarget {
      * @param T 泛型参数，表示目标对象的类型
      * @return 解析后的对象实例
      */
-    fun <T> parse(rawSource: RawSource, typeReference: JsonTypeReference<T>): T
+    fun <T> parse(rawSource: RawSource, typeReference: JsonTypeReference<T>): T =
+        parse(rawSource.buffered().readByteArray(), typeReference)
 
     /**
      * 从文件路径读取 JSON 并解析为指定泛型类型对象
@@ -539,7 +540,8 @@ interface JsonApi : JsonApiTarget {
      * @param T 泛型参数，表示目标对象的类型
      * @return 解析后的对象实例
      */
-    fun <T> parse(path: Path, typeReference: JsonTypeReference<T>): T
+    fun <T> parse(path: Path, typeReference: JsonTypeReference<T>): T =
+        SystemFileSystem.source(path).buffered().use { parse(it.readByteArray(), typeReference) }
 
     /**
      * 将对象格式化为 JSON 并写入输出目标
@@ -547,7 +549,11 @@ interface JsonApi : JsonApiTarget {
      * @param obj 待格式化的对象，null 时写入 JSON null
      * @param rawSink 目标输出
      */
-    fun formatWrite(obj: Any?, rawSink: RawSink)
+    fun formatWrite(obj: Any?, rawSink: RawSink) {
+        val bytes = if (obj == null) "null".encodeToByteArray() else formatBytes(obj)
+        val buffer = Buffer().apply { write(bytes) }
+        rawSink.write(buffer, buffer.size)
+    }
 
     /**
      * 将对象格式化为 JSON 并写入指定路径的文件
@@ -555,5 +561,7 @@ interface JsonApi : JsonApiTarget {
      * @param obj 待格式化的对象，null 时写入 JSON null
      * @param file 目标文件路径对象
      */
-    fun formatWrite(obj: Any?, file: Path)
+    fun formatWrite(obj: Any?, file: Path) {
+        SystemFileSystem.sink(file).buffered().use { formatWrite(obj, it) }
+    }
 }
