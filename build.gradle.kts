@@ -111,6 +111,8 @@ kotlin {
             compileOnly("org.springframework:spring-context:5.3.0")
             compileOnly("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
             compileOnly("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
+            compileOnly("com.squareup.okhttp3:okhttp:5.3.2")
+            compileOnly("com.mingliqiye.document:spring-boot4:2.8.1")
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
@@ -126,6 +128,8 @@ kotlin {
             implementation("org.springframework.boot:spring-boot-test:2.7.16")
             implementation("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
             implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
+            implementation("com.squareup.okhttp3:okhttp:5.3.2")
+            implementation("com.mingliqiye.document:spring-boot4:2.8.1")
         }
         jsMain.dependencies {
             api(kotlin("reflect"))
