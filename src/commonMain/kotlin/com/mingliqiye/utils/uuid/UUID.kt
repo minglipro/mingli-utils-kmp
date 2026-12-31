@@ -117,6 +117,8 @@ class UUID private constructor(internal val byteArray: ByteArray, val mostSigBit
         return result.concatToString()
     }
 
+    fun getString(uuidFormatType: UUIDFormatType) = getString(uuidFormatType.isUpper, !uuidFormatType.isnotSpace)
+
     fun getBaseCodeString(baseCodec: BaseCodec): String = baseCodec.encode(byteArray)
 
     fun getBase2String(): String = getBaseCodeString(BaseType.BASE2)

@@ -91,6 +91,8 @@ kotlin {
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
             api("com.mingliqiye.exception:mingli-exception:1.1.5-Final")
+            api("io.ktor:ktor-client-core:3.6.3")
+            api("io.ktor:ktor-network:3.6.3")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -98,7 +100,6 @@ kotlin {
         }
         jvmMain.dependencies {
             api("com.mingliqiye.utils.satoken:kotlinx-coroutines-satoken:1.0.0")
-            api("io.ktor:ktor-client-core:3.6.3")
             implementation(kotlin("reflect"))
             api("com.mingliqiye.document:mingli-document-all:2.6.0")
             compileOnly("tools.jackson.module:jackson-module-kotlin:3.1.0")

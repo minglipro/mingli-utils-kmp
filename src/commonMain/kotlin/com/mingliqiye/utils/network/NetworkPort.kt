@@ -11,7 +11,7 @@ package com.mingliqiye.utils.network
 class NetworkPort(val value: Int) {
 
     init {
-        require(value in MIN_PORT..MAX_PORT) { "端口号必须在 $MIN_PORT 到 $MAX_PORT 之间，实际为 $value" }
+        require(value in MIN_VALUE..MAX_VALUE) { "端口号必须在 $MIN_VALUE 到 $MAX_VALUE 之间，实际为 $value" }
     }
 
     override fun toString(): String = value.toString()
@@ -21,25 +21,14 @@ class NetworkPort(val value: Int) {
     override fun hashCode(): Int = value
 
     companion object {
-        /** 端口号最小值。 */
-        const val MIN_PORT = 0x0
+        const val MIN_VALUE = 0x0
 
-        /** 端口号最大值。 */
-        const val MAX_PORT = 0xFFFF
+        const val MAX_VALUE = 0xFFFF
 
-        /** HTTP 默认端口（80）。 */
-        val HTTP = NetworkPort(0x50)
+        const val SIZE_BYTES: Int = 0x02
 
-        /** HTTPS 默认端口（443）。 */
-        val HTTPS = NetworkPort(0x1BB)
+        const val SIZE_BITS: Int = 0x10
 
-        /** DNS 默认端口（53）。 */
-        val DNS = NetworkPort(0x35)
-
-        /** SSH 默认端口（22）。 */
-        val SSH = NetworkPort(0x16)
-
-        /** SMTP 默认端口（25）。 */
-        val SMTP = NetworkPort(0x19)
+        fun of(port: Int): NetworkPort = NetworkPort(port)
     }
 }

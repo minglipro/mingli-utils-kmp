@@ -13,8 +13,8 @@ class NetworkPortTest {
     fun acceptsFullRange() {
         assertEquals(0x0, NetworkPort(0x0).value)
         assertEquals(0xFFFF, NetworkPort(0xFFFF).value)
-        assertEquals(0x50, NetworkPort.HTTP.value)
-        assertEquals(0x1BB, NetworkPort.HTTPS.value)
+        assertEquals(0x50, NetworkPort.of(0x50).value)
+        assertEquals(0x1BB, NetworkPort.of(0x1BB).value)
     }
 
     @Test
@@ -25,7 +25,7 @@ class NetworkPortTest {
 
     @Test
     fun equalityAndString() {
-        assertEquals(NetworkPort(0x50), NetworkPort.HTTP)
+        assertEquals(NetworkPort(0x50), NetworkPort.of(0x50))
         assertEquals("80", NetworkPort(0x50).toString())
         assertNotEquals(NetworkPort(0x50), NetworkPort(0x51))
     }
@@ -37,7 +37,7 @@ class NetworkAddressTest {
     fun parsesIpv4() {
         val address = NetworkAddress.of("192.168.1.1")
 
-        assertEquals("192.168.1.1", address.address)
+        assertEquals("192.168.1.1", address.value)
         assertEquals(IPV4, address.version)
     }
 
@@ -45,7 +45,7 @@ class NetworkAddressTest {
     fun parsesIpv6NormalizedToLowercase() {
         val address = NetworkAddress.of("FE80::1")
 
-        assertEquals("fe80::1", address.address)
+        assertEquals("fe80::1", address.value)
         assertEquals(IPV6, address.version)
     }
 
@@ -82,7 +82,7 @@ class NetworkEndpointTest {
         val endpoint = NetworkEndpoint.of("[::1]:443")
 
         assertEquals(NetworkAddress.of("::1"), endpoint.address)
-        assertEquals(NetworkPort.HTTPS, endpoint.port)
+        assertEquals(NetworkPort.of(0x1BB), endpoint.port)
         assertEquals("[::1]:443", endpoint.toString())
     }
 

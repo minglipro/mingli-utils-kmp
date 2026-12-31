@@ -6,10 +6,10 @@ package com.mingliqiye.utils.network
  * 仅表示与校验，不做域名解析；IPv6 地址在 equals / hashCode 中按小写规范化，
  * 全部平台可用。
  *
- * @property address 规范化后的地址文本
+ * @property value 规范化后的地址文本
  * @property version 地址版本
  */
-class NetworkAddress private constructor(val address: String, val version: AddressVersion) {
+class NetworkAddress private constructor(val value: String, val version: AddressVersion) {
 
     /** 地址版本。 */
     enum class AddressVersion {
@@ -20,12 +20,12 @@ class NetworkAddress private constructor(val address: String, val version: Addre
         IPV6,
     }
 
-    override fun toString(): String = address
+    override fun toString(): String = value
 
     override fun equals(other: Any?): Boolean =
-        other is NetworkAddress && other.version == version && other.address == address
+        other is NetworkAddress && other.version == version && other.value == value
 
-    override fun hashCode(): Int = address.hashCode() * 0x1F + version.ordinal
+    override fun hashCode(): Int = value.hashCode() * 0x1F + version.ordinal
 
     companion object {
 

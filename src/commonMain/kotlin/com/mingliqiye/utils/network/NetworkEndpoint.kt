@@ -22,6 +22,15 @@ class NetworkEndpoint(val address: NetworkAddress, val port: NetworkPort) {
     companion object {
 
         /**
+         * 由地址与端口号构造网络端点。
+         *
+         * @param host 地址文本（IPv4 点分十进制或 IPv6 冒号十六进制）
+         * @param port 端口号
+         * @return 网络端点实例
+         */
+        fun of(host: String, port: Int): NetworkEndpoint = NetworkEndpoint(NetworkAddress.of(host), NetworkPort(port))
+
+        /**
          * 解析 `address:port` 形式的端点文本。
          *
          * @param text 端点文本，IPv6 地址需用方括号包围（如 `[::1]:8080`）
