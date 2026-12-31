@@ -97,12 +97,21 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
         }
         jvmMain.dependencies {
+            api("com.mingliqiye.utils.satoken:kotlinx-coroutines-satoken:1.0.0")
             api("io.ktor:ktor-client-core:3.6.3")
             implementation(kotlin("reflect"))
+            compileOnly("tools.jackson.module:jackson-module-kotlin:3.1.0")
+            compileOnly("tools.jackson.core:jackson-databind:3.1.0")
+            compileOnly("com.fasterxml.jackson.core:jackson-databind:2.21.0")
+            compileOnly("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
             implementation("org.junit.jupiter:junit-jupiter:5.12.2")
+            implementation("tools.jackson.module:jackson-module-kotlin:3.1.0")
+            implementation("tools.jackson.core:jackson-databind:3.1.0")
+            implementation("com.fasterxml.jackson.core:jackson-databind:2.21.0")
+            implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
         }
         jsMain.dependencies {
             api(kotlin("reflect"))

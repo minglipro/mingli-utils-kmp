@@ -1,6 +1,8 @@
 package com.mingliqiye.utils.json.api
 
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
+import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
+import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,10 +47,10 @@ class KotlinxJsonApiTest {
 
     @Test
     fun parseListAndParseMap() {
-        val users = api.parseList("""[{"name":"a","age":1}]""", User::class)
+        val users = api.parseList("""[{"name":"a","age":1}]""", ListJsonTypeReference.of<User>())
         assertEquals(User("a", 0x1), users[0x0])
 
-        val map = api.parseMap("""{"a":1,"b":2}""", String::class, Int::class)
+        val map = api.parseMap("""{"a":1,"b":2}""", MapJsonTypeReference.of<String, Int>())
         assertEquals(0x1, map["a"])
         assertEquals(0x2, map["b"])
     }

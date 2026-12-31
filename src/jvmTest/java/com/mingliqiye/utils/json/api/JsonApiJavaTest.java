@@ -2,6 +2,8 @@ package com.mingliqiye.utils.json.api;
 
 import com.mingliqiye.utils.json.api.tree.JsonItem;
 import com.mingliqiye.utils.json.api.type.JsonTypeReference;
+import com.mingliqiye.utils.json.api.type.ListJsonTypeReference;
+import com.mingliqiye.utils.json.api.type.MapJsonTypeReference;
 import kotlin.reflect.KClass;
 import org.junit.jupiter.api.Test;
 
@@ -61,12 +63,12 @@ class JsonApiJavaTest {
             }
 
             @Override
-            public <T> List<T> parseList(String json, KClass<T> elementType) {
+            public <T> List<T> parseList(String json, ListJsonTypeReference<T> elementType) {
                 return null;
             }
 
             @Override
-            public <K, V> Map<K, V> parseMap(String json, KClass<K> keyType, KClass<V> valueType) {
+            public <K, V> Map<K, V> parseMap(String json, MapJsonTypeReference<K, V> typeReference) {
                 return null;
             }
 

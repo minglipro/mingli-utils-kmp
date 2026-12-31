@@ -1,12 +1,17 @@
 package com.mingliqiye.utils.json.api.tree
 
+expect interface JsonNumberTarget {
+    val numberString: String
+}
+
 /**
  * JSON 数字类型
  * 表示 JSON 中的数字，继承自 Number 以便转换为各种数值类型
  * @param numberString 数字的字符串表示形式
  */
-open class JsonNumber(val numberString: String) :
+open class JsonNumber(override val numberString: String) :
     Number(),
+    JsonNumberTarget,
     JsonItem {
     /**
      * 标记当前元素为 JSON 数字类型

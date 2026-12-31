@@ -2,6 +2,8 @@ package com.mingliqiye.utils.json.api
 
 import com.mingliqiye.utils.json.api.tree.JsonItem
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
+import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
+import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
 import kotlinx.io.Buffer
 import kotlinx.io.RawSink
 import kotlinx.io.Source
@@ -351,7 +353,7 @@ interface JsonApi : JsonApiTarget {
      * @param T 泛型参数，表示 List 中元素的类型
      * @return 解析后的 List 集合
      */
-    fun <T : Any> parseList(json: String, elementType: KClass<T>): List<T>
+    fun <T : Any> parseList(json: String, elementType: ListJsonTypeReference<T>): List<T>
 
     /**
      * 将 JSON 字符串解析为指定键值类型的 Map 集合
@@ -363,7 +365,7 @@ interface JsonApi : JsonApiTarget {
      * @param V 泛型参数，表示 Map 中值的类型
      * @return 解析后的可变 Map 集合
      */
-    fun <K : Any, V : Any> parseMap(json: String, keyType: KClass<K>, valueType: KClass<V>): MutableMap<K, V>
+    fun <K : Any, V : Any> parseMap(json: String, typeReference: MapJsonTypeReference<K, V>): MutableMap<K, V>
 
     /**
      * 验证字符串是否为有效的 JSON 格式
