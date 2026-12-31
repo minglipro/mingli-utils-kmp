@@ -4,9 +4,11 @@ import com.mingliqiye.utils.suspend.IO
 import com.mingliqiye.utils.suspend.withContext
 import io.ktor.network.sockets.InetSocketAddress
 import io.ktor.network.sockets.Socket
+import io.ktor.network.sockets.SocketAddress
 import io.ktor.network.sockets.SocketOptions
 import io.ktor.network.sockets.TcpSocketBuilder
 import io.ktor.network.sockets.UDPSocketBuilder
+import io.ktor.network.sockets.port
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -92,3 +94,6 @@ suspend inline fun UDPSocketBuilder.bind(
 ) {
     configure()
 }
+
+fun InetSocketAddress.toNetworkEndpoint() = NetworkEndpoint.of(this.hostname, this.port)
+fun SocketAddress.toNetworkEndpoint() = (this as InetSocketAddress).toNetworkEndpoint()

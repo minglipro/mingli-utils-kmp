@@ -1,6 +1,7 @@
 package com.mingliqiye.utils.suspend
 
 import com.mingliqiye.utils.suspend.TaskQueue.Companion.CLOSE_TIMEOUT
+import com.mingliqiye.utils.thread.GlobalThreadPool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,7 +32,7 @@ import kotlin.time.Duration.Companion.seconds
  * JS / Native 平台没有 IO 调度器，退化为 [kotlinx.coroutines.Dispatchers.Default]。
  */
 val Dispatchers.IO: CoroutineContext
-    get() = Dispatchers.Default
+    get() = GlobalThreadPool.ioDispatcher
 
 /**
  * 在指定的 [CoroutineContext] 上执行挂起代码块。
