@@ -129,7 +129,22 @@ interface JsonApi : JsonApiTarget {
         @JvmStatic
         inline fun <reified D> JsonApi.convert(source: Any): D = convert(source, JsonTypeReference.of<D>())
 
+        /**
+         * 从原始输入源读取 JSON 并解析为指定泛型类型对象
+         *
+         * @param file 原始输入源
+         * @param T 泛型参数，表示目标对象的类型
+         * @return 解析后的对象实例
+         */
         inline fun <reified T> JsonApi.parse(file: RawSource) = parse(file, JsonTypeReference.of<T>())
+
+        /**
+         * 从文件路径读取 JSON 并解析为指定泛型类型对象
+         *
+         * @param path 文件路径对象
+         * @param T 泛型参数，表示目标对象的类型
+         * @return 解析后的对象实例
+         */
         inline fun <reified T> JsonApi.parse(path: Path) = parse(path, JsonTypeReference.of<T>())
     }
 
@@ -505,8 +520,39 @@ interface JsonApi : JsonApiTarget {
         }
     }
 
+    /**
+     * 从原始输入源读取 JSON 并解析为指定泛型类型对象
+     *
+     * @param rawSource 原始输入源
+     * @param typeReference 目标对象的类型引用（支持泛型）
+     * @param T 泛型参数，表示目标对象的类型
+     * @return 解析后的对象实例
+     */
     fun <T> parse(rawSource: RawSource, typeReference: JsonTypeReference<T>): T
+
+    /**
+     * 从文件路径读取 JSON 并解析为指定泛型类型对象
+     *
+     * @param path 文件路径对象
+     * @param typeReference 目标对象的类型引用（支持泛型）
+     * @param T 泛型参数，表示目标对象的类型
+     * @return 解析后的对象实例
+     */
     fun <T> parse(path: Path, typeReference: JsonTypeReference<T>): T
+
+    /**
+     * 将对象格式化为 JSON 并写入输出目标
+     *
+     * @param obj 待格式化的对象，null 时写入 JSON null
+     * @param rawSink 目标输出
+     */
     fun formatWrite(obj: Any?, rawSink: RawSink)
+
+    /**
+     * 将对象格式化为 JSON 并写入指定路径的文件
+     *
+     * @param obj 待格式化的对象，null 时写入 JSON null
+     * @param file 目标文件路径对象
+     */
     fun formatWrite(obj: Any?, file: Path)
 }
