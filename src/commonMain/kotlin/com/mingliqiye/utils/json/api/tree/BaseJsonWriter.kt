@@ -1,9 +1,36 @@
 package com.mingliqiye.utils.json.api.tree
 
+import com.mingliqiye.utils.exception.JsonFormatException
+
 /**
  * JSON 写入器基础接口，继承类型判断能力，定义将当前节点写为各种类型值的方法
  */
 interface BaseJsonWriter : BaseJsonJudgment {
+
+    /** 写入器不支持对象判断，调用时抛出 [JsonFormatException] */
+    override val isObject: Boolean
+        get() = throw JsonFormatException("isObject is not supported on writer")
+
+    /** 写入器不支持数组判断，调用时抛出 [JsonFormatException] */
+    override val isArray: Boolean
+        get() = throw JsonFormatException("isArray is not supported on writer")
+
+    /** 写入器不支持字符串判断，调用时抛出 [JsonFormatException] */
+    override val isString: Boolean
+        get() = throw JsonFormatException("isString is not supported on writer")
+
+    /** 写入器不支持数字判断，调用时抛出 [JsonFormatException] */
+    override val isNumber: Boolean
+        get() = throw JsonFormatException("isNumber is not supported on writer")
+
+    /** 写入器不支持布尔判断，调用时抛出 [JsonFormatException] */
+    override val isBoolean: Boolean
+        get() = throw JsonFormatException("isBoolean is not supported on writer")
+
+    /** 写入器不支持 null 判断，调用时抛出 [JsonFormatException] */
+    override val isNull: Boolean
+        get() = throw JsonFormatException("isNull is not supported on writer")
+
     /**
      * 写入一个 JSON 对象，通过回调填充对象字段
      *

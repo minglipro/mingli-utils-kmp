@@ -7,7 +7,6 @@ import com.mingliqiye.utils.exception.JsonParserException
 import com.mingliqiye.utils.json.api.tree.BaseJsonReader
 import com.mingliqiye.utils.json.api.tree.BaseJsonWriter
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
-import com.mingliqiye.utils.json.converter.getAnnotation
 import com.mingliqiye.utils.uuid.UUID
 import com.mingliqiye.utils.uuid.UUIDFormatType
 import kotlin.reflect.KClass
@@ -22,7 +21,7 @@ open class UUIDJsonConverter : BaseJsonConverter<UUID> {
             jsonWriter.setNull()
             return
         }
-        val uuidJsonFormat: UUIDJsonFormat? = annotationGetter.getAnnotation<UUIDJsonFormat>()
+        val uuidJsonFormat: UUIDJsonFormat? = annotationGetter.getAnnotation(UUIDJsonFormat::class)
 
         val uuid =
             if (uuidJsonFormat == null) {
@@ -50,7 +49,7 @@ open class UUIDJsonConverter : BaseJsonConverter<UUID> {
         val obj = jsonReader.getString()
 
         val dateTimeJsonFormat: UUIDJsonFormat =
-            annotationGetter.getAnnotation<UUIDJsonFormat>() ?: return UUID.fromString(obj)
+            annotationGetter.getAnnotation(UUIDJsonFormat::class) ?: return UUID.fromString(obj)
         return if (BaseType.BASE16 != dateTimeJsonFormat.base) {
             UUID.fromBaseCodeString(obj, dateTimeJsonFormat.base)
         } else {

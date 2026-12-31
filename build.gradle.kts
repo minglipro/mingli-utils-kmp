@@ -111,6 +111,14 @@ kotlin {
             compileOnly("org.springframework:spring-context:5.3.0")
             compileOnly("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
             compileOnly("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
+            compileOnly("com.squareup.okhttp3:okhttp:5.3.2")
+            compileOnly("com.mingliqiye.document:spring-boot4:2.8.1")
+            compileOnly("org.mybatis:mybatis:3.5.19")
+            compileOnly("com.baomidou:mybatis-plus-core:3.5.15")
+            compileOnly("com.baomidou:mybatis-plus-extension:3.5.15")
+            compileOnly("com.baomidou:mybatis-plus-jsqlparser:3.5.15")
+            compileOnly("com.baomidou:mybatis-plus-spring:3.5.9")
+            compileOnly(fileTree("lib"))
         }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
@@ -126,6 +134,13 @@ kotlin {
             implementation("org.springframework.boot:spring-boot-test:2.7.16")
             implementation("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
             implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
+            implementation("com.squareup.okhttp3:okhttp:5.3.2")
+            implementation("com.mingliqiye.document:spring-boot4:2.8.1")
+            implementation("org.mybatis:mybatis:3.5.19")
+            implementation("com.baomidou:mybatis-plus-core:3.5.15")
+            implementation("com.baomidou:mybatis-plus-extension:3.5.15")
+            implementation("com.baomidou:mybatis-plus-jsqlparser:3.5.15")
+            implementation("com.baomidou:mybatis-plus-spring:3.5.9")
         }
         jsMain.dependencies {
             api(kotlin("reflect"))
