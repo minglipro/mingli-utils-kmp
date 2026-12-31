@@ -1,0 +1,13 @@
+# 统一换行符：检出与提交均为 LF（Windows 下避免 CRLF 反复转换）
+* text=auto eol=lf
+
+# 批处理脚本保留 CRLF（Windows 约定）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制文件不做换行转换
+*.jar binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.zip binary
