@@ -6,6 +6,11 @@ import com.mingliqiye.utils.json.api.tree.JsonString
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
+import kotlinx.io.Buffer
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import tools.jackson.databind.ObjectMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -181,5 +186,41 @@ class Jackson3JsonApiTest {
     fun parseFailureThrowsJsonException() {
         assertFailsWith<JsonException> { api.parse("{bad", UserBean::class) }
         assertFailsWith<JsonException> { api.parseJsonItem("{bad") }
+    }
+
+    @Test
+    fun parseFromRawSource() {
+        val buffer = Buffer().apply { write("""{"name":"r","age":7}""".encodeToByteArray()) }
+
+        assertEquals(user("r", 0x7), api.parse(buffer, JsonTypeReference.of<UserBean>()))
+    }
+
+    @Test
+    fun parseFromPath() {
+        val path = Path("build/tmp/jackson3-parse.json")
+        SystemFileSystem.sink(path).buffered().use { it.write("""{"name":"p","age":8}""".encodeToByteArray()) }
+
+        assertEquals(user("p", 0x8), api.parse(path, JsonTypeReference.of<UserBean>()))
+    }
+
+    @Test
+    fun formatWriteToRawSink() {
+        val buffer = Buffer()
+
+        api.formatWrite(user("w", 0x9), buffer)
+
+        assertEquals(user("w", 0x9), api.parse(buffer.readByteArray().decodeToString(), UserBean::class))
+    }
+
+    @Test
+    fun formatWriteToFile() {
+        val path = Path("build/tmp/jackson3-write.json")
+
+        api.formatWrite(user("f", 0xA), path)
+
+        assertEquals(
+            user("f", 0xA),
+            api.parse(SystemFileSystem.source(path).buffered().readByteArray().decodeToString(), UserBean::class),
+        )
     }
 }

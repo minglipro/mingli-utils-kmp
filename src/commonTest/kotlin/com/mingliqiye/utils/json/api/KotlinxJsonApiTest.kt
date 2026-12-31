@@ -3,6 +3,8 @@ package com.mingliqiye.utils.json.api
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
+import kotlinx.io.Buffer
+import kotlinx.io.readByteArray
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -132,5 +134,21 @@ class KotlinxJsonApiTest {
         assertEquals("1.5", item.getField("score").asNumber().numberString)
         assertTrue(item.getField("nil").isNull())
         assertNotNull(item.getField("missing"))
+    }
+
+    @Test
+    fun parseFromRawSource() {
+        val buffer = Buffer().apply { write("""{"name":"r","age":7}""".encodeToByteArray()) }
+
+        assertEquals(User("r", 0x7), api.parse(buffer, JsonTypeReference.of<User>()))
+    }
+
+    @Test
+    fun formatWriteToRawSink() {
+        val buffer = Buffer()
+
+        api.formatWrite(User("w", 0x9), buffer)
+
+        assertEquals("""{"name":"w","age":9}""", buffer.readByteArray().decodeToString())
     }
 }

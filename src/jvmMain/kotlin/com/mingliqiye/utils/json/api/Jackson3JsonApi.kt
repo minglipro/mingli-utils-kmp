@@ -13,6 +13,13 @@ import com.mingliqiye.utils.json.api.type.JsonTypeReference
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
 import com.mingliqiye.utils.json.api.type.from
+import kotlinx.io.Buffer
+import kotlinx.io.RawSink
+import kotlinx.io.RawSource
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.JsonNode
@@ -430,6 +437,22 @@ class Jackson3JsonApi : JsonApi {
         } catch (e: Exception) {
             throw JsonException("Failed to parseJsonItem", e)
         }
+    }
+
+    override fun <T> parse(rawSource: RawSource, typeReference: JsonTypeReference<T>): T =
+        parse(rawSource.buffered().readByteArray(), typeReference)
+
+    override fun <T> parse(path: Path, typeReference: JsonTypeReference<T>): T =
+        SystemFileSystem.source(path).buffered().use { parse(it.readByteArray(), typeReference) }
+
+    override fun formatWrite(obj: Any?, rawSink: RawSink) {
+        val bytes = if (obj == null) "null".encodeToByteArray() else formatBytes(obj)
+        val buffer = Buffer().apply { write(bytes) }
+        rawSink.write(buffer, buffer.size)
+    }
+
+    override fun formatWrite(obj: Any?, file: Path) {
+        SystemFileSystem.sink(file).buffered().use { formatWrite(obj, it) }
     }
 }
 

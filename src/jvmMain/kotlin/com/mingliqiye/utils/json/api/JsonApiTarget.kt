@@ -4,9 +4,16 @@ import com.mingliqiye.utils.json.api.type.JsonTypeReference
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
 import com.mingliqiye.utils.json.api.type.from
+import kotlinx.io.asSink
+import kotlinx.io.asSource
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import java.nio.file.Path
 import kotlin.jvm.kotlin
 
 actual interface JsonApiTarget {
+
     actual fun <T> parse(json: ByteArray, type: JsonTypeReference<T>): T
     actual fun <T> parse(json: String, type: JsonTypeReference<T>): T
 
@@ -40,4 +47,17 @@ actual interface JsonApiTarget {
      */
     fun <D : Any> convert(source: Any, destinationClass: Class<D>): D =
         (this as JsonApi).convert(source, JsonTypeReference.of(destinationClass))
+
+    fun <T> parse(inputStream: InputStream, typeReference: JsonTypeReference<T>) =
+        (this as JsonApi).parse(inputStream.asSource(), typeReference)
+
+    fun <T> parse(file: File, typeReference: JsonTypeReference<T>) = parse(file.inputStream(), typeReference)
+    fun <T> parse(path: Path, typeReference: JsonTypeReference<T>) = parse(path.toFile(), typeReference)
+    fun formatWrite(obj: Any?, outputStream: OutputStream) = (this as JsonApi).formatWrite(obj, outputStream.asSink())
+    fun formatWrite(obj: Any?, file: File) = formatWrite(obj, file.outputStream())
+    fun formatWrite(obj: Any?, path: Path) = formatWrite(obj, path.toFile())
 }
+
+inline fun <reified T> JsonApi.parse(inputStream: InputStream) = parse(inputStream, JsonTypeReference.of<T>())
+inline fun <reified T> JsonApi.parse(file: File) = parse(file, JsonTypeReference.of<T>())
+inline fun <reified T> JsonApi.parse(path: Path) = parse(path, JsonTypeReference.of<T>())

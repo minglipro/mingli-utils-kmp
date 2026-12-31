@@ -6,6 +6,7 @@ import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
 import kotlinx.io.Buffer
 import kotlinx.io.RawSink
+import kotlinx.io.RawSource
 import kotlinx.io.Source
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -127,6 +128,9 @@ interface JsonApi : JsonApiTarget {
          */
         @JvmStatic
         inline fun <reified D> JsonApi.convert(source: Any): D = convert(source, JsonTypeReference.of<D>())
+
+        inline fun <reified T> JsonApi.parse(file: RawSource) = parse(file, JsonTypeReference.of<T>())
+        inline fun <reified T> JsonApi.parse(path: Path) = parse(path, JsonTypeReference.of<T>())
     }
 
     /**
@@ -500,4 +504,9 @@ interface JsonApi : JsonApiTarget {
             return parseJsonItem(source.readByteArray())
         }
     }
+
+    fun <T> parse(rawSource: RawSource, typeReference: JsonTypeReference<T>): T
+    fun <T> parse(path: Path, typeReference: JsonTypeReference<T>): T
+    fun formatWrite(obj: Any?, rawSink: RawSink)
+    fun formatWrite(obj: Any?, file: Path)
 }

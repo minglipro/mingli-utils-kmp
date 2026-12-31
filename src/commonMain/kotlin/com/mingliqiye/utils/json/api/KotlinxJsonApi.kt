@@ -10,6 +10,13 @@ import com.mingliqiye.utils.json.api.tree.JsonString
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference
+import kotlinx.io.Buffer
+import kotlinx.io.RawSink
+import kotlinx.io.RawSource
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.KSerializer
@@ -132,6 +139,22 @@ class KotlinxJsonApi(private val json: Json = Json.Default) : JsonApi {
         json.decodeFromJsonElement(serializerFor(destinationType.type), source.toJsonElement()) as D
 
     override fun parseJsonItem(json: String): JsonItem = this.json.parseToJsonElement(json).toJsonItem()
+
+    override fun <T> parse(rawSource: RawSource, typeReference: JsonTypeReference<T>): T =
+        parse(rawSource.buffered().readByteArray(), typeReference)
+
+    override fun <T> parse(path: Path, typeReference: JsonTypeReference<T>): T =
+        SystemFileSystem.source(path).buffered().use { parse(it.readByteArray(), typeReference) }
+
+    override fun formatWrite(obj: Any?, rawSink: RawSink) {
+        val bytes = if (obj == null) "null".encodeToByteArray() else formatBytes(obj)
+        val buffer = Buffer().apply { write(bytes) }
+        rawSink.write(buffer, buffer.size)
+    }
+
+    override fun formatWrite(obj: Any?, file: Path) {
+        SystemFileSystem.sink(file).buffered().use { formatWrite(obj, it) }
+    }
 
     // ----------------------------------------------------------------------------------
     // 内部实现

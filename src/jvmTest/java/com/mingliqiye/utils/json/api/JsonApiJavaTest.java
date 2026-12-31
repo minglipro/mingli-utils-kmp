@@ -6,6 +6,9 @@ import com.mingliqiye.utils.json.api.type.JsonTypeReferenceJvmFactories;
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference;
 import com.mingliqiye.utils.json.api.type.MapJsonTypeReference;
 import kotlin.reflect.KClass;
+import kotlinx.io.RawSink;
+import kotlinx.io.RawSource;
+import kotlinx.io.files.Path;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -109,6 +112,24 @@ class JsonApiJavaTest {
         @Override
         public JsonItem parseJsonItem(String json) {
             return null;
+        }
+
+        @Override
+        public <T> T parse(RawSource rawSource, JsonTypeReference<T> typeReference) {
+            return null;
+        }
+
+        @Override
+        public <T> T parse(Path path, JsonTypeReference<T> typeReference) {
+            return null;
+        }
+
+        @Override
+        public void formatWrite(Object obj, RawSink rawSink) {
+        }
+
+        @Override
+        public void formatWrite(Object obj, Path file) {
         }
     };
 
