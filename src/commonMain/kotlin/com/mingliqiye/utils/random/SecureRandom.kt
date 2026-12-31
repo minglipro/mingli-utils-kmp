@@ -8,8 +8,6 @@ import kotlin.random.Random
  * 平台熵源：
  * - JVM：`java.security.SecureRandom`
  * - JS：Web Crypto `crypto.getRandomValues`，Node 缺少 Web Crypto 时使用 `node:crypto.randomFillSync`
- * - WasmJs：Web Crypto `crypto.getRandomValues`
- * - WasmWasi：WASI `random_get`
  * - Apple / Android Native：`arc4random`
  * - Linux：`/dev/urandom`
  * - Windows：CNG `BCryptGenRandom`

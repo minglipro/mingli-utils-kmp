@@ -1,13 +1,8 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
-import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
-import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.text.toInt
@@ -15,6 +10,7 @@ import kotlin.text.toInt
 
 plugins {
     kotlin("multiplatform") version "2.4.10"
+    kotlin("plugin.serialization") version "2.4.10"
     id("org.jetbrains.dokka") version "2.1.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
     `maven-publish`
@@ -64,14 +60,11 @@ kotlin {
     iosX64()
     iosArm64()
     macosArm64()
-    macosX64()
     iosSimulatorArm64()
     watchosArm32()
     watchosArm64()
-    watchosX64()
     watchosSimulatorArm64()
     watchosDeviceArm64()
-    tvosX64()
     tvosArm64()
     tvosSimulatorArm64()
     linuxX64()
@@ -85,12 +78,6 @@ kotlin {
             }
         }
     }
-    wasmJs {
-        nodejs()
-    }
-    wasmWasi {
-        nodejs()
-    }
     js {
         nodejs()
         binaries.library()
@@ -102,25 +89,47 @@ kotlin {
             api("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.9.1")
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+            api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
             api("com.mingliqiye.exception:mingli-exception:1.1.5-Final")
+            api("io.ktor:ktor-client-core:3.6.3")
+            api("io.ktor:ktor-network:3.6.3")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
         }
+        jvmMain.dependencies {
+            api("com.mingliqiye.utils.satoken:kotlinx-coroutines-satoken:1.0.0")
+            implementation(kotlin("reflect"))
+            api("com.mingliqiye.document:mingli-document-all:2.6.0")
+            compileOnly("tools.jackson.module:jackson-module-kotlin:3.1.0")
+            compileOnly("tools.jackson.core:jackson-databind:3.1.0")
+            compileOnly("com.fasterxml.jackson.core:jackson-databind:2.21.0")
+            compileOnly("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
+            compileOnly("com.alibaba.fastjson2:fastjson2:2.0.66")
+            compileOnly("com.google.code.gson:gson:2.13.2")
+            compileOnly("org.springframework:spring-context:5.3.0")
+            compileOnly("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
+            compileOnly("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
+        }
         jvmTest.dependencies {
             implementation(kotlin("test-junit5"))
             implementation("org.junit.jupiter:junit-jupiter:5.12.2")
+            implementation("tools.jackson.module:jackson-module-kotlin:3.1.0")
+            implementation("tools.jackson.core:jackson-databind:3.1.0")
+            implementation("com.fasterxml.jackson.core:jackson-databind:2.21.0")
+            implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
+            implementation("com.alibaba.fastjson2:fastjson2:2.0.66")
+            implementation("com.google.code.gson:gson:2.13.2")
+            implementation("org.springframework:spring-context:5.3.39")
+            implementation("org.springframework:spring-web:5.3.39")
+            implementation("org.springframework.boot:spring-boot-test:2.7.16")
+            implementation("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
+            implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8")
         }
         jsMain.dependencies {
             api(kotlin("reflect"))
             implementation(npm("@js-joda/timezone", "3.2.1"))
-        }
-        wasmJsMain.dependencies {
-            implementation(npm("@js-joda/timezone", "3.2.1"))
-        }
-        wasmWasiMain.dependencies {
-            implementation("org.jetbrains.kotlinx:kotlinx-datetime-zoneinfo:2026f-spi.0.9.1")
         }
     }
 }
@@ -131,7 +140,7 @@ tasks.register("publishing-windows") {
     if (isSnapshot) {
         dependsOn("publishAllPublicationsToMingliqiyeSnapshotsRepository")
     } else {
-        dependsOn("publishAllPublicationsToYarnRepository")
+        dependsOn("publishAllPublicationsToMingliqiyeReleasesRepository")
     }
 }
 
@@ -205,9 +214,6 @@ rootProject.plugins.withType<NodeJsPlugin> {
 rootProject.plugins.withType<YarnPlugin> {
     rootProject.extensions.configure<YarnRootEnvSpec>("kotlinYarnSpec") { download = false }
 }
-rootProject.extensions.configure<WasmNodeJsEnvSpec>("kotlinWasmNodeJsSpec") { download = false }
-
-rootProject.extensions.configure<WasmYarnRootEnvSpec>("kotlinWasmYarnSpec") { download = false }
 
 tasks.build {
     dependsOn("kotlinDocJar")

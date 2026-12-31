@@ -1,5 +1,6 @@
 package com.mingliqiye.utils.uuid
 
+import com.mingliqiye.utils.annotation.SwaggerSchema
 import com.mingliqiye.utils.base.BaseCodec
 import com.mingliqiye.utils.base.BaseType
 import com.mingliqiye.utils.hash.HashType
@@ -16,6 +17,12 @@ import kotlin.jvm.JvmStatic
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+@SwaggerSchema(
+    name = "UUID",
+    description = "UUID",
+    type = "string",
+    format = "uuid",
+)
 class UUID private constructor(internal val byteArray: ByteArray, val mostSigBits: Long, val leastSigBits: Long) :
     Comparable<UUID>,
     Serializable {
@@ -109,6 +116,8 @@ class UUID private constructor(internal val byteArray: ByteArray, val mostSigBit
         }
         return result.concatToString()
     }
+
+    fun getString(uuidFormatType: UUIDFormatType) = getString(uuidFormatType.isUpper, !uuidFormatType.isnotSpace)
 
     fun getBaseCodeString(baseCodec: BaseCodec): String = baseCodec.encode(byteArray)
 

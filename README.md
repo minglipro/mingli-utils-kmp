@@ -14,7 +14,7 @@
 | tvOS | `tvosX64`、`tvosArm64`、`tvosSimulatorArm64` |
 | Linux | `linuxX64`、`linuxArm64` |
 | Windows | `mingwX64` |
-| Web | `js`、`wasmJs`、`wasmWasi` |
+| Web | `js` |
 
 ## 功能模块
 
@@ -81,7 +81,7 @@ import com.mingliqiye.utils.random.SystemSecureRandom
 val bytes = SystemSecureRandom.nextBytes(0x10) // 16 字节安全随机数
 ```
 
-各平台熵源：JVM 使用 `SecureRandom`，JS / WasmJs 使用 Web Crypto，Linux 使用 `/dev/urandom`，Windows 使用 CNG `BCryptGenRandom`，Apple / Android Native 使用 `arc4random`。
+各平台熵源：JVM 使用 `SecureRandom`，JS 使用 Web Crypto，Linux 使用 `/dev/urandom`，Windows 使用 CNG `BCryptGenRandom`，Apple / Android Native 使用 `arc4random`。
 
 ### 哈希
 
