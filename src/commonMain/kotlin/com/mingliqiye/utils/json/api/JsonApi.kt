@@ -1,5 +1,6 @@
 package com.mingliqiye.utils.json.api
 
+import com.mingliqiye.utils.exception.JsonParserException
 import com.mingliqiye.utils.json.api.tree.JsonItem
 import com.mingliqiye.utils.json.api.type.JsonTypeReference
 import com.mingliqiye.utils.json.api.type.ListJsonTypeReference
@@ -378,8 +379,8 @@ interface JsonApi : JsonApiTarget {
      * 将 JSON 字符串解析为指定键值类型的 Map 集合
      *
      * @param json 待解析的 JSON 字符串
-     * @param keyType Map 中键的类型
-     * @param valueType Map 中值的类型
+     * @param K Map 中键的类型
+     * @param V Map 中值的类型
      * @param K 泛型参数，表示 Map 中键的类型
      * @param V 泛型参数，表示 Map 中值的类型
      * @return 解析后的可变 Map 集合
