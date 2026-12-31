@@ -25,11 +25,12 @@ package com.mingliqiye.utils.springboot.autoconfigure
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.mingliqiye.utils.json.api.JSONA
 import com.mingliqiye.utils.json.api.JacksonJsonApi
-import com.mingliqiye.utils.json.api.base.JsonApi
-import com.mingliqiye.utils.json.converters.base.getJacksonModule
-import com.mingliqiye.utils.logger.MingLiLoggerFactory
+import com.mingliqiye.utils.json.api.JsonApi
+import com.mingliqiye.utils.json.converter.getJacksonModule
+import com.mingliqiye.utils.logger.getLogger
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.AutoConfigureAfter
@@ -69,7 +70,7 @@ open class Jackson2AutoConfiguration {
         /**
          * 本配置类的日志记录器。
          */
-        val log = MingLiLoggerFactory.getLogger<Jackson2AutoConfiguration>()
+        val log = KotlinLogging.getLogger<Jackson2AutoConfiguration>()
     }
 
     /**
@@ -84,7 +85,7 @@ open class Jackson2AutoConfiguration {
     ): Jackson2ObjectMapperBuilderCustomizer {
         val customizers = builders.orderedStream().collect(Collectors.toList())
         val impl = JsonBuilderImpl()
-        log.info("found ${customizers.size} JsonBuilderCustomizer")
+        log.info { "found ${customizers.size} JsonBuilderCustomizer" }
         customizers.forEach {
             it.customize(impl)
         }
@@ -102,7 +103,7 @@ open class Jackson2AutoConfiguration {
     @Bean("jsonApi")
     @ConditionalOnMissingBean(JsonApi::class)
     open fun jsonApi(objectMapper: ObjectMapper): JsonApi = JacksonJsonApi(objectMapper).also {
-        JSONA.setJsonApi(it)
-        log.info("JSONA use ${it.javaClass}")
+        JSONA.jsonApi = it
+        log.info { "JSONA use ${it.javaClass}" }
     }
 }

@@ -22,8 +22,10 @@
 
 package com.mingliqiye.utils.springboot.autoconfigure
 
-import com.mingliqiye.utils.logger.MingLiLoggerFactory
+import com.mingliqiye.utils.logger.getLogger
 import com.mingliqiye.utils.springboot.autoconfigure.builder.OkhttpBuilderCustomize
+import io.github.oshai.kotlinlogging.KLogger
+import io.github.oshai.kotlinlogging.KotlinLogging
 import okhttp3.OkHttpClient
 import org.slf4j.Logger
 import org.springframework.beans.factory.ObjectProvider
@@ -69,7 +71,7 @@ open class Okhttp3AutoConfiguration {
         /**
          * 本配置类的日志记录器。
          */
-        val log: Logger = MingLiLoggerFactory.getLogger<Okhttp3AutoConfiguration>()
+        val log: KLogger = KotlinLogging.getLogger<Okhttp3AutoConfiguration>()
     }
 
     /**
@@ -96,7 +98,7 @@ open class Okhttp3AutoConfiguration {
     @ConditionalOnMissingBean
     open fun okHttpClient(builders: ObjectProvider<OkhttpBuilderCustomize>): OkHttpClient {
         val customizes = builders.orderedStream().collect(Collectors.toList())
-        log.info("found ${customizes.size} OkhttpBuilderCustomizes")
+        log.info { "found ${customizes.size} OkhttpBuilderCustomizes" }
         val builder = OkHttpClient.Builder()
         customizes.forEach { it.customize(builder) }
         return builder.build().also { okhttp = it }
@@ -115,7 +117,7 @@ open class Okhttp3AutoConfiguration {
     @EventListener(ContextClosedEvent::class)
     open fun handleContextClosed() {
         okhttp?.let {
-            log.info("Context closed, cleaning up OkHttpClient...")
+            log.info { "Context closed, cleaning up OkHttpClient..." }
             it.connectionPool.evictAll()
             it.dispatcher.executorService.shutdownNow()
         }

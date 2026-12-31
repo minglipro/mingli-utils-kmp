@@ -22,7 +22,8 @@
 
 package com.mingliqiye.utils.springboot.autoconfigure
 
-import com.mingliqiye.utils.logger.MingLiLoggerFactory
+import com.mingliqiye.utils.logger.getLogger
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory
 import org.springframework.beans.factory.support.BeanDefinitionRegistry
@@ -56,7 +57,7 @@ class FastServiceScannerProcessor(private val basePackages: Array<String>) :
     /**
      * 本处理器使用的日志记录器。
      */
-    private val log = MingLiLoggerFactory.getLogger<FastServiceScannerProcessor>()
+    private val log = KotlinLogging.getLogger<FastServiceScannerProcessor>()
 
     /**
      * 扫描 `FastBaseIService` 子类并注册为 Spring Bean。
@@ -82,14 +83,14 @@ class FastServiceScannerProcessor(private val basePackages: Array<String>) :
         for (baseClassName in BASE_SERVICE_CLASS_NAMES) {
             // isPresent 内部 catch Throwable，父类缺失导致的 NoClassDefFoundError 也会返回 false
             if (!ClassUtils.isPresent(baseClassName, classLoader)) {
-                log.debug("跳过未加载的服务基类: {}", baseClassName)
+                log.debug { "跳过未加载的服务基类: $baseClassName" }
                 continue
             }
             val baseClass =
                 try {
                     ClassUtils.forName(baseClassName, classLoader)
                 } catch (t: Throwable) {
-                    log.debug("加载服务基类失败，已跳过: {}", baseClassName, t)
+                    log.debug(t) { "加载服务基类失败，已跳过: $baseClassName" }
                     continue
                 }
             // 多个 include filter 之间是 OR 关系
@@ -97,7 +98,7 @@ class FastServiceScannerProcessor(private val basePackages: Array<String>) :
             includeFilterCount++
         }
         if (includeFilterCount == 0) {
-            log.debug("没有可用的服务基类，跳过 FastBaseIService 扫描: packages={}", basePackages.toList())
+            log.debug { ("没有可用的服务基类，跳过 FastBaseIService 扫描: packages=${basePackages.toList()}") }
             return
         }
         val nameGenerator = AnnotationBeanNameGenerator()
@@ -133,11 +134,11 @@ class FastServiceScannerProcessor(private val basePackages: Array<String>) :
             }
         }
 
-        log.debug(
-            "FastBaseIService/FastBaseIServiceNew3518 扫描完成: packages={}, registered={}",
-            basePackages.toList(),
-            registered,
-        )
+        log.debug {
+            (
+                "FastBaseIService/FastBaseIServiceNew3518 扫描完成: packages=${basePackages.toList()}, registered=$registered"
+                )
+        }
     }
 
     /**

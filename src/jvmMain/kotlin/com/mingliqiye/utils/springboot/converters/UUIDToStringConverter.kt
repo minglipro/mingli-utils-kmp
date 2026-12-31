@@ -38,5 +38,5 @@ class UUIDToStringConverter : Converter<UUID, String> {
      * @param source 待转换的 UUID 对象
      * @return UUID 的字符串形式
      */
-    override fun convert(source: UUID): String = source.getString()
+    override fun convert(source: UUID): String = source.getString(true, false)
 }

@@ -38,7 +38,6 @@ import com.mingliqiye.utils.mybatisplus.FastBaseMapper.Companion.ktQueryWrapper
 import com.mingliqiye.utils.mybatisplus.FastBaseMapper.Companion.ktUpdateChainWrapper
 import com.mingliqiye.utils.mybatisplus.FastBaseMapper.Companion.ktUpdateWrapper
 import com.mingliqiye.utils.mybatisplus.FastBaseMapper.Companion.selectListByColumns
-import com.mingliqiye.utils.tuple.Tuple
 import kotlin.reflect.KProperty1
 
 /**
@@ -184,44 +183,15 @@ interface FastBaseMapper<T> : BaseMapper<T> {
     }
 
     /**
-     * 字符串列名与列值构成的二元组，用于[selectListByColumns]的可变参数传参
-     * @property t1 列名（数据库字段名）
-     * @property t2 列值
-     */
-    class StringAnyTuple2(val t1: String, val t2: Any) : Tuple(2) {
-        /**
-         * 解构分量1
-         * @return String 列名（数据库字段名）
-         */
-        operator fun component1() = t1
-
-        /**
-         * 解构分量2
-         * @return Any 列值
-         */
-        operator fun component2() = t2
-    }
-
-    /**
      * 方法引用列与列值构成的二元组，用于[selectListByColumns]的可变参数传参
      * @param T 实体类型
      * @param D 列值类型
      * @property t1 实体列的方法引用
      * @property t2 列值
      */
-    class SFunctionAnyTuple2<T, D>(val t1: SFunction<T, D>, val t2: D) : Tuple(2) {
-        /**
-         * 解构分量1
-         * @return SFunction<T, D> 实体列的方法引用
-         */
-        operator fun component1() = t1
+    data class SFunctionAnyTuple2<T, D>(val t1: SFunction<T, D>, val t2: D)
 
-        /**
-         * 解构分量2
-         * @return D 列值
-         */
-        operator fun component2() = t2
-    }
+    data class StringAnyTuple2(val a: String, val b: Any)
 
     /**
      * 按多个字符串列名等值条件查询记录列表，各列条件以AND连接

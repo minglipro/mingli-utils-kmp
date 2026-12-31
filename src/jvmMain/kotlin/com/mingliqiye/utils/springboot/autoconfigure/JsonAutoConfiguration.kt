@@ -22,7 +22,7 @@
 
 package com.mingliqiye.utils.springboot.autoconfigure
 
-import com.mingliqiye.utils.json.converters.base.BaseJsonConverter
+import com.mingliqiye.utils.json.converter.BaseJsonConverter
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfiguration

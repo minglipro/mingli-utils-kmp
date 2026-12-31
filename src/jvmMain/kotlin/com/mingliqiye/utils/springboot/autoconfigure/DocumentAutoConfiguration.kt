@@ -27,7 +27,7 @@ import com.mingliqiye.document.spring.boot4.autoconfigure.DocumentBuilder
 import com.mingliqiye.utils.json.api.JSONA
 import com.mingliqiye.utils.json.api.JsonApi
 import com.mingliqiye.utils.json.api.MingliDocumentJsonApi
-import com.mingliqiye.utils.json.converters.base.toDocumentConverter
+import com.mingliqiye.utils.json.converter.toDocumentConverter
 import com.mingliqiye.utils.logger.getLogger
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl

@@ -26,11 +26,12 @@ import com.alibaba.fastjson2.reader.ObjectReaderProvider
 import com.alibaba.fastjson2.writer.ObjectWriterProvider
 import com.mingliqiye.utils.json.api.FastJson2JsonApi
 import com.mingliqiye.utils.json.api.JSONA
-import com.mingliqiye.utils.json.api.base.JsonApi
-import com.mingliqiye.utils.json.converters.base.registerToFastJson2
-import com.mingliqiye.utils.logger.MingLiLoggerFactory
+import com.mingliqiye.utils.json.api.JsonApi
+import com.mingliqiye.utils.json.converter.registerToFastJson2
+import com.mingliqiye.utils.logger.getLogger
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -56,7 +57,7 @@ open class FastJson2AutoConfiguration {
         /**
          * 本配置类的日志记录器。
          */
-        val log = MingLiLoggerFactory.getLogger<FastJson2AutoConfiguration>()
+        val log = KotlinLogging.getLogger<FastJson2AutoConfiguration>()
     }
 
     /**
@@ -73,7 +74,7 @@ open class FastJson2AutoConfiguration {
     open fun jsonApi(builders: ObjectProvider<JsonBuilderCustomizer>): JsonApi {
         val customizers = builders.orderedStream().collect(Collectors.toList())
         val impl = JsonBuilderImpl()
-        log.info("found ${customizers.size} JsonBuilderCustomizer")
+        log.info { "found ${customizers.size} JsonBuilderCustomizer" }
         customizers.forEach {
             it.customize(impl)
         }
@@ -83,8 +84,8 @@ open class FastJson2AutoConfiguration {
             converter.registerToFastJson2(writerProvider, readerProvider)
         }
         return FastJson2JsonApi(writerProvider, readerProvider).also {
-            JSONA.setJsonApi(it)
-            log.info("JSONA use ${it.javaClass}")
+            JSONA.jsonApi = it
+            log.info { "JSONA use ${it.javaClass}" }
         }
     }
 }

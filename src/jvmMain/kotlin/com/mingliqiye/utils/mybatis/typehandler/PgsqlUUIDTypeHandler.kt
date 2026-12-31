@@ -1,38 +1,17 @@
-/*
- * Copyright 2026 mingliqiye
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- * ProjectName mingli-utils
- * ModuleName mingli-utils.main
- * CurrentFile PgsqlUUIDTypeHandler.kt
- * LastUpdate 2026-12-04 15:02:33
- * UpdateUser MingLiPro
- */
-
-package com.mingliqiye.utils.mybatis.typehandler.pgsql.uuid
+package com.mingliqiye.utils.mybatis.typehandler
 
 import com.mingliqiye.utils.mybatis.CallType
 import com.mingliqiye.utils.mybatis.QuickBaseTypeHandler
 import com.mingliqiye.utils.mybatis.QuickBaseTypeHandlerValueGetter
 import com.mingliqiye.utils.uuid.UUID
+import com.mingliqiye.utils.uuid.toJavaUUID
 import org.apache.ibatis.type.JdbcType
 import org.apache.ibatis.type.MappedTypes
 import java.sql.PreparedStatement
 
 /**
  * PostgreSQL 的 UUID 类型处理器。
- * 将 [UUID] 与 PostgreSQL 原生 uuid 列互转：读取时以字符串形式取出并解析为 [UUID]，
+ * 将 [com.mingliqiye.utils.uuid.UUID] 与 PostgreSQL 原生 uuid 列互转：读取时以字符串形式取出并解析为 [com.mingliqiye.utils.uuid.UUID]，
  * 写入时通过 setObject 传入 java.util.UUID，由驱动按 uuid 类型处理。
  */
 @MappedTypes(UUID::class)
@@ -58,7 +37,7 @@ class PgsqlUUIDTypeHandler : QuickBaseTypeHandler<UUID>() {
         if (data == null) {
             return null
         }
-        return UUID.of(data)
+        return UUID.fromString(data)
     }
 
     /**
@@ -69,6 +48,6 @@ class PgsqlUUIDTypeHandler : QuickBaseTypeHandler<UUID>() {
             ps.setNull(index, jdbcType?.TYPE_CODE ?: JdbcType.JAVA_OBJECT.TYPE_CODE)
             return
         }
-        ps.setObject(index, parameter.getUuid())
+        ps.setObject(index, parameter.toJavaUUID())
     }
 }

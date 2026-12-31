@@ -23,7 +23,7 @@
 package com.mingliqiye.utils.springboot.converters
 
 import com.mingliqiye.utils.time.DateTime
-import com.mingliqiye.utils.time.Formatter
+import com.mingliqiye.utils.time.DateTimeFormatter
 import org.springframework.core.convert.converter.Converter
 import org.springframework.stereotype.Component
 
@@ -41,5 +41,5 @@ class StringToDateTimeConverter : Converter<String, DateTime> {
      * @return 解析得到的 DateTime 对象
      */
     override fun convert(source: String): DateTime =
-        DateTime.parse(source, Formatter.STANDARD_DATETIME_MILLISECOUND7, true)
+        DateTime.parse(source, DateTimeFormatter.STANDARD_DATETIME_MILLISECOND9, true)
 }
