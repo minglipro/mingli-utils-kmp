@@ -70,7 +70,9 @@ jobs:
         shell: pwsh
         run: |
           .\gradlew.bat `
-            publishing-windows
+            publishing-windows `
+            -Dorg.gradle.internal.http.socketTimeout=600000 `
+            -Dorg.gradle.internal.http.connectionTimeout=60000
 
   publish-test-apple:
     runs-on: macos-15
@@ -134,4 +136,6 @@ jobs:
         shell: bash
         run: |
           ./gradlew \
-            publishing-macos
+            publishing-macos \
+            -Dorg.gradle.internal.http.socketTimeout=600000 \
+            -Dorg.gradle.internal.http.connectionTimeout=60000
