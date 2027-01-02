@@ -635,10 +635,11 @@ class FixedByteBuffer private constructor(
     override fun putDateTime(dateTime: DateTime): FixedByteBuffer = putInstant(dateTime.toInstant())
 
     /** 写入 [LocalDateTime]（按系统默认时区转换为瞬时时间）。 */
-    fun putLocalDateTime(localDateTime: LocalDateTime): FixedByteBuffer = putDateTime(DateTime.of(localDateTime))
+    fun putLocalDateTime(localDateTime: LocalDateTime): FixedByteBuffer =
+        putDateTime(DateTime.of(localDateTime, DateTime.systemDefaultZone))
 
     /** 写入项目自定义 UUID（原始 16 字节）。 */
-    override fun putUUID(uuid: UUID): FixedByteBuffer = putByteArray(uuid.byteArray)
+    override fun putUUID(uuid: UUID): FixedByteBuffer = putByteArray(uuid.toByteArray())
 
     /**
      * 写入枚举值。
